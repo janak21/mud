@@ -13,6 +13,7 @@ supabase/imports/**/*.sql
 
 # Local tool state
 supabase/.temp/
+supabase/.branches/
 .claude/settings.local.json
 __pycache__/
 *.pyc
