@@ -189,6 +189,8 @@ Instantly history comes in as CSV exports: `python3 scripts/import_instantly_csv
 ```
 clients/<name>/      each client's private repo, ignored here: config/ (pain library, proof bank, voice rules, exclusions, campaigns), CLAUDE.md, seed.sql (generated), .env and .env.app (never committed)
 exports/<name>/      work files for that client
+examples/            an invented client and its sample campaign: the format for /new-client, and what scripts/demo.py runs. Never put anything real there
+docs/guide.md        setup, deploys, data providers, every command
 supabase/            migrations, and imports/<name>/ (generated Instantly imports)
 scripts/             engine code; client.py finds the client
 app/                 Mud, the review app (Next.js)

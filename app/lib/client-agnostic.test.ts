@@ -30,7 +30,13 @@ test("no client's files are tracked here", () => {
 });
 
 test("no client's name is in anything this repo tracks", () => {
-  const clients = existsSync(clientsDir) ? readdirSync(clientsDir).filter((d) => statSync(path.join(clientsDir, d)).isDirectory()) : [];
+  const product = (dir: string) => {
+    const f = path.join(root, dir, "config", "pain_library.yaml");
+    return existsSync(f) ? (parse(readFileSync(f, "utf8")) as { product: string }).product : null;
+  };
+  // clients/rotabell copied from examples/ to try Mud is public already: same folder name and same product
+  const isExample = (d: string) => product(`examples/clients/${d}`) !== null && product(`examples/clients/${d}`) === product(`clients/${d}`);
+  const clients = existsSync(clientsDir) ? readdirSync(clientsDir).filter((d) => statSync(path.join(clientsDir, d)).isDirectory() && !isExample(d)) : [];
   const names = [...new Set(clients.flatMap(clientNames))];
   const matches = (text: string, n: string) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text);
   const found = tracked().filter((f) => existsSync(path.join(root, f))).flatMap((file) => {

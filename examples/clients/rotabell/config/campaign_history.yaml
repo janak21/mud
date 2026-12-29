@@ -1,0 +1,21 @@
+# Campaigns run before this engine, and what they taught. A number nobody recorded stays null: never estimate one.
+# status: live | done | paused | building | architected
+# learning scope: offer | list | copy | persona | proof | process | pain | signal
+
+version: 1
+
+campaigns:
+  - id: status-page-launch
+    name: Status page launch
+    status: done
+    sender: Robin
+    list_source: Companies that asked for a status page in a review
+    offer: Free status page for a month
+    cta_ladder: Reply, then a 15 minute call
+    proof_used: null
+    notes: Sent by hand, before the engine.
+    metrics: {companies: 60, contacts: 104, sends: 291, replies: 9, positive_replies: 3, meetings: null}
+
+learnings:
+  - {id: L1, scope: copy, learning: "Naming the date of a public outage got more replies than naming the feature.", campaigns: [status-page-launch]}
+  - {id: L2, scope: persona, learning: "Heads of support forwarded the email to engineering, so write to engineering first.", campaigns: [status-page-launch]}

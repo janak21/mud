@@ -1,12 +1,15 @@
-# Acme pain library: test data for an invented product (on-call scheduling and incident alerts).
-# The code tests read this file; no client uses it. The format is the one every client's pain_library.yaml follows.
+# Pain library: the only problems the engine may name for this client. Example client: Rotabell is an invented on-call tool.
+# Every client has this file. Add or change rows here, then run scripts/seed_from_config.py.
 #
 # weight:   strong = 2 points, weak = 1 point
 # active:   false = the signal is off: never recorded, 0 points
 # method:   web (page fetch), provider_data (a paid structured endpoint), snapshot_diff (against an older snapshot)
+# requires: the signal counts only when these signals are validated too
+# personas: ENGINEERING, PRODUCT, FINANCE, FOUNDER_CEO, REVENUE_GTM, OPERATIONS
+# proof:    ids from proof_bank.yaml, best first
 
 version: 1
-product: Acme # shown in the app
+product: Rotabell # shown in the app
 community_query: on-call OR outage OR pager
 
 scoring:
@@ -54,7 +57,7 @@ pains:
     mechanism: Opening an incident posts to the status page, and each update goes to every subscriber.
     product_objects: [status page, incident]
     signals:
-      # p2_s1 weak and p2_s3 off: Pat 2026-10-08. Most companies match both, so they say little.
+      # p2_s1 weak and p2_s3 off: Robin 2026-10-08. Most companies match both, so they say little.
       - {id: p2_s1, signal: "No link to a status page in the footer", source: docs, method: web, weight: weak}
       - {id: p2_s2, signal: "Forum thread asking whether the service is down", source: reviews_community, method: provider_data, weight: strong}
       - {id: p2_s3, signal: "Uptime promised without a number", source: pricing_page, method: web, weight: weak, active: false}

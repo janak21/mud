@@ -248,7 +248,7 @@ def main():
     C = client.pick(a.client)
     for tool in ("supabase", "node", "npm"):
         if not shutil.which(tool):
-            raise SystemExit(f"{tool} is not installed (see README > Setup)")
+            raise SystemExit(f"{tool} is not installed (see docs/guide.md > Setup)")
     print("1/7 Supabase: connect and apply migrations")
     url, pub, sec, db_url, ref = connect(a, C)
     print("2/7 settings")
@@ -274,7 +274,7 @@ def main():
         print(f"  skipped: needs psql and SUPABASE_DB_URL in clients/{C.name}/.env (Dashboard > Connect > Session pooler)")
     print(f"\nDone. Start the app for {C.name}:  cd app && npm run local   (http://localhost:3000)\n"
           f"On a server:  MUD_CLIENT={C.name} docker compose up -d --build\n"
-          f"On Railway:  one service per client, with the variable MUD_CLIENT={C.name}   (README > Deploy)")
+          f"On Railway:  one service per client, with the variable MUD_CLIENT={C.name}   (docs/guide.md > Deploy)")
 
 
 def selftest():

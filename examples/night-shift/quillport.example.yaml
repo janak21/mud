@@ -1,0 +1,60 @@
+# Tier A: two strong signals from two different pages.
+domain: quillport.example
+name: Quillport
+archetype: api_platform
+pages:
+  - source: pricing_page
+    url: https://quillport.example/pricing
+    html: |
+      <html><head><title>Pricing</title></head><body><h1>Pricing</h1>
+      <p>Book freight with one API call. Every plan includes rate search, booking and tracking.</p>
+      <h2>Starter</h2><p>$99 per month, up to 500 bookings.</p>
+      <h2>Growth</h2><p>$490 per month, up to 5,000 bookings, email support.</p>
+      <h2>Enterprise</h2><p>Talk to us about volume, a named contact and a service agreement.</p></body></html>
+  - source: changelog
+    url: https://quillport.example/blog/booking-outage
+    html: |
+      <html><body><h1>What happened to bookings on Tuesday</h1>
+      <p>Bookings failed for 47 minutes. Our monitors did fire, but the engineer on call had muted the channel after 340 alerts that week.</p>
+      <p>We are sorry. We will review every alert rule and remove the ones that never led to action. The next review is planned for the end of the quarter.</p></body></html>
+provider_data:
+  - source: job_posts
+    url: https://jobs.example/quillport/platform-engineer
+    provider: treg
+    endpoint: treg.companies.jobs.search
+    cost: 0.009
+    text: |
+      TITLE: Platform engineer
+      URL: https://jobs.example/quillport/platform-engineer
+      FIRST SEEN: 2026-11-24
+      You will join a rota of five people. Expect around 12 pages a week in your first months while we clean up our monitors.
+      ---
+pass_a:
+  - {pain_id: 1, signal_id: p1_s1, weight: strong, page: "https://quillport.example/blog/booking-outage", quote: "the engineer on call had muted the channel after 340 alerts that week"}
+  - {pain_id: 1, signal_id: p1_s3, weight: strong, page: "https://jobs.example/quillport/platform-engineer", quote: "Expect around 12 pages a week in your first months while we clean up our monitors."}
+pass_b: {pain_id: 1, tier: A, score: 4, timing_signals: [t_outage], timing_score: 2, lead_persona: ENGINEERING, rationale: "The outage post says the alert was missed because the channel was muted. A new hire is told to expect 12 pages a week.", unmatched_notes: null}
+drafts:
+  - step: 1
+    subject: The muted channel
+    proof_id: northwind_quiet_nights
+    body: |-
+      I saw your booking outage post says the on-call engineer had muted the channel after 340 alerts that week.
+
+      When every monitor pages, the real one gets muted with the rest.
+      An alert group in Rotabell turns one fault into one page, sent only to the person on call.
+
+      I can write a one-page review of who gets paged at Quillport, and for what.
+      Is that useful before your end of quarter review?
+
+      PS: Northwind cut its night pages by 62% in the first month on Rotabell.
+  - step: 2
+    body: |-
+      Who decides today when an alert rule gets removed at Quillport?
+  - step: 3
+    body: |-
+      The review would list your five noisiest alerts and what each one should do instead.
+      Reply "yes" and I can start on it this week.
+people:
+  - {first: Mara, last: Olsson, title: VP Engineering, email: mara@quillport.example}
+  - {first: Dev, last: Achterberg, title: Chief Operating Officer, email: dev@quillport.example}
+  - {first: Lin, last: Farrow, title: Marketing Manager, email: lin@quillport.example}

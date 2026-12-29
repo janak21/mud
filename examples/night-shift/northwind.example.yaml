@@ -1,0 +1,10 @@
+# Left out at the first step: Northwind is already a customer (config/exclusions.yaml), so nothing is fetched or paid for.
+domain: northwind.example
+name: Northwind
+archetype: saas_app
+pages: []
+provider_data: []
+pass_a: []
+pass_b: null
+drafts: []
+people: []

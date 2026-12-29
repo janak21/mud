@@ -1,0 +1,39 @@
+# Voice rules: the QA step checks every draft against this file, in the engine and in the app. Matching ignores case unless noted.
+
+version: 1
+
+banned_characters:
+  - "\u2014"   # em dash
+  - "\u2013"   # en dash
+  - "!"
+
+banned_words: [amazing, seamless, robust, revolutionary, effortless]
+
+banned_phrases:
+  - "most teams"      # hedge with "usually" or "probably"
+  - "we helped"       # the customer is always the subject
+  - "touching base"
+  - "prevents outages"
+
+# Checked in every draft. A match stops the export.
+banned_customers: [Hooli]
+
+# Case-sensitive patterns that must not appear
+banned_patterns:
+  - pattern: '\bUmbra\b(?!\.io)|\bUMBRA\b'
+    reason: "Write Umbra.io exactly"
+
+structure:
+  one_sentence_per_line: true
+  no_greeting_line: true
+  email_1_openers: ["I saw", "I noticed"]
+  email_case: sentence
+  linkedin_case: lower
+  linkedin_keep_case: [Umbra.io]
+  output_body_only: true        # no labels and no subject line inside the body
+  max_questions_per_email: 1
+
+# Used when a campaign sets no cap for a step
+default_word_caps:
+  email: 120
+  linkedin_dm: 60

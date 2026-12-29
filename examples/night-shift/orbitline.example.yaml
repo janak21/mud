@@ -1,0 +1,60 @@
+# Tier A on another pain. One of the people found works somewhere else, and one email cannot be verified.
+domain: orbitline.example
+name: Orbitline
+archetype: saas_app
+pages:
+  - source: pricing_page
+    url: https://orbitline.example/pricing
+    html: |
+      <html><body><h1>Plans</h1><p>Appointment booking for clinics, studios and repair shops.</p>
+      <h2>Solo</h2><p>$15 per month for one calendar.</p>
+      <h2>Team</h2><p>$12 per user, per month, with reminders and online payment.</p>
+      <h2>Business</h2><p>$29 per user, per month, with roles, reports and priority support.</p></body></html>
+  - source: docs
+    url: https://orbitline.example/help/status
+    html: |
+      <html><body><h1>Service status</h1><p>You can follow our service status on this page.</p>
+      <p>Last entry: 14 August 2025. Reminder emails were late by up to one hour. The problem was fixed the same day.</p>
+      <p>For questions about the service, write to our support team. We answer on working days between 9:00 and 17:00.</p></body></html>
+provider_data:
+  - source: reviews_community
+    url: https://forum.example/t/orbitline-down
+    provider: treg
+    endpoint: reddit.search
+    cost: 0.004
+    text: |
+      URL: https://forum.example/t/orbitline-down
+      DATE: 2026-12-02
+      TITLE: Is Orbitline down for anyone else?
+      Third time this month. Their status page says nothing, so I found out from a customer standing at my desk.
+      ---
+pass_a:
+  - {pain_id: 2, signal_id: p2_s2, weight: strong, page: "https://forum.example/t/orbitline-down", quote: "Is Orbitline down for anyone else?"}
+  - {pain_id: 2, signal_id: p2_s4, weight: strong, page: "https://orbitline.example/help/status", quote: "Last entry: 14 August 2025."}
+pass_b: {pain_id: 2, tier: A, score: 4, timing_signals: [], timing_score: 0, lead_persona: PRODUCT, rationale: "Customers ask each other whether the service is down, and the status page has had no entry for more than a year.", unmatched_notes: null}
+drafts:
+  - step: 1
+    subject: Your status page
+    proof_id: umbrella_status_updates
+    body: |-
+      I noticed the last entry on your status page is from 14 August 2025.
+      This month a customer asked on a forum if Orbitline was down.
+
+      Customers who find the outage first also tell the others first.
+      In Rotabell, opening an incident posts to the status page and tells every subscriber.
+
+      I can write a one-page review of what your customers see in the first ten minutes of an outage.
+      Would that help?
+
+      PS: Umbrella posts its first status update within four minutes of an incident.
+  - step: 2
+    body: |-
+      Who at Orbitline writes the first message when bookings stop working?
+  - step: 3
+    body: |-
+      The review would show the gap between your last three outages and the first public word about them.
+      Do you want it?
+people:
+  - {first: Priya, last: Halvorsen, title: Chief Product Officer, email: priya@orbitline.example}
+  - {first: Tom, last: Wexley, title: CEO and Co-founder, email: tom@orbitline.example, verify: catch_all}
+  - {first: Ines, last: Marlow, title: CTO, email: ines@orbit.example, employer: Orbit}

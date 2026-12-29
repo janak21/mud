@@ -1,0 +1,10 @@
+# Companies this client never contacts: customers, partners, open deals. Intake checks every company against it.
+# scope: all_outbound | cold_only
+
+version: 1
+
+exclusions:
+  - {company: Northwind, domain: northwind.example, scope: all_outbound, reason: customer, verified: true}
+  - {company: Initech, domain: initech.example, scope: all_outbound, reason: customer, verified: true}
+  - {company: Umbrella, domain: umbrella.example, scope: all_outbound, reason: customer, verified: true}
+  - {company: Hooli, domain: hooli.example, scope: all_outbound, reason: open deal, verified: true}

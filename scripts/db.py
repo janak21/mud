@@ -91,6 +91,8 @@ def main():
         assert _sslmode("postgresql://u:p@db.example.com:5432/postgres?sslmode=disable") == "disable"
         assert _sslmode("postgresql://u:p@db.example.com:5432/postgres") == "require"
         assert _sslmode("postgresql://postgres:postgres@127.0.0.1:54322/postgres") == "disable"
+        versions = [f.name.split("_")[0] for f in (ROOT / "supabase" / "migrations").glob("*.sql")]
+        assert len(versions) == len(set(versions)), f"two migrations share a version, so a new database stops halfway: {sorted({v for v in versions if versions.count(v) > 1})}"
         print("db self-test ok")
         return
     flag = None

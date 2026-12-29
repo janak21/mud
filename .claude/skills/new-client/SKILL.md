@@ -7,12 +7,12 @@ argument-hint: <client name> <website> [owner name] [notes, case study links, cu
 
 Arguments: `$ARGUMENTS` (client name, website, then anything the operator adds).
 
-This repo holds the system and no client. Each client is its own private repo, cloned into `clients/<name>/`, which this repo ignores. The engine, app, schema, skills and agents stay as they are; only the new folder is written. The files of an existing client are the **format**: keep each file's keys, header comments and structure, and replace the content.
+This repo holds the system and no client. Each client is its own private repo, cloned into `clients/<name>/`, which this repo ignores. The engine, app, schema, skills and agents stay as they are; only the new folder is written. The example client `examples/clients/rotabell/` is the **format**: keep each file's keys, header comments and structure, and replace the content. Its product, customers and people are invented.
 
 ## 0. Make the client folder
 
 - Pick the folder name (`^[a-z0-9][a-z0-9-]{0,39}$`). `clients/<name>/` must not exist.
-- Copy the format from an existing client: `cp -r clients/<existing>/config clients/<name>/config`, then replace every file's content. Never leave the other client's data in it.
+- Copy the format from the example: `cp -r examples/clients/rotabell clients/<name>`, then replace every file's content. Never copy from another real client, and leave nothing of the example behind.
 - Make the folder its own repo: `git init -b main` inside it, with a `.gitignore` that holds `.env` and `.env.*`. Once the owner approves the draft, ask before creating the private GitHub repo and pushing to it. Never add anything of the client's to this repo.
 - Editing `clients/<name>/config/` runs the reseed hook. The new client has no database yet, so the hook reports a FAILED re-seed. That is expected until `setup_client.py` runs. Read each hook message anyway.
 
@@ -41,16 +41,16 @@ Replace the content of each file, in this order:
 3. **`clients/<name>/config/voice_rules.yaml`**: keep the house style (structure, banned characters, words and phrases). Replace `banned_customers` and the name-spelling `banned_patterns` for this client's customers and product.
 4. **`clients/<name>/config/exclusions.yaml`**: every customer from step 1 with its domain, `scope: all_outbound`, `verified: false`, plus anyone in the operator's notes.
 5. **`clients/<name>/config/campaign_history.yaml`**: `campaigns: []` and `learnings: []`, unless the operator gave past campaigns.
-6. **`clients/<name>/config/campaigns/`**: keep `_template.yaml`; delete the old client's campaign files.
+6. **`clients/<name>/config/campaigns/`**: keep `_template.yaml`; delete `night-shift.yaml`.
 7. **`clients/<name>/config/fixed_costs.yaml`**: the fixed monthly tools you pay for to run this client (for example Supabase, Treg or Monid plans), each with `monthly_usd`, `since` and `until`. Ask the operator for the amounts; never guess one. Leave out tools the client owns (Instantly, OutFlo, mailboxes, domains). `tools: []` if there are none.
-8. **`clients/<name>/CLAUDE.md`**: write it in the same shape as an existing client's `CLAUDE.md`, under the heading `# <Client>: client rules`: the product and owner line, the communication style, the proof rules specific to this client (banned customers, name spellings, positioning limits), the voice rule specifics, and the pain count. The engine rules stay in the root `CLAUDE.md`.
-9. **`clients/<name>/config/knowledge.yaml`** (optional; the app's Knowledge section shows "Nothing written yet" without it): the Company, Offers, ICP and Personas pages in the shape of an existing client's `knowledge.yaml`, each block naming its source, every page `status: draft` until the client owner confirms it. What is not known goes under `questions`, never a guess.
+8. **`clients/<name>/CLAUDE.md`**: write it in the same shape as the example's `CLAUDE.md`, under the heading `# <Client>: client rules`: the product and owner line, the communication style, the proof rules specific to this client (banned customers, name spellings, positioning limits), the voice rule specifics, and the pain count. The engine rules stay in the root `CLAUDE.md`.
+9. **`clients/<name>/config/knowledge.yaml`** (optional; the app's Knowledge section shows "Nothing written yet" without it): the Company, Offers, ICP and Personas pages in the shape of the example's `knowledge.yaml`, each block naming its source, every page `status: draft` until the client owner confirms it. What is not known goes under `questions`, never a guess.
 
 ## 3. Check
 
 - `python3 scripts/check_config.py --client <name>` prints `config check ok`.
 - `python3 scripts/seed_from_config.py --client <name>` writes `clients/<name>/seed.sql`.
-- `git grep -il "<other client's product>" -- clients/<name>` finds nothing.
+- `grep -rilE "rotabell|northwind|initech|umbrella|umbra|hooli|night-shift|status-page-launch" clients/<name>` finds nothing: the example is gone.
 
 Done when all three pass.
 
@@ -65,7 +65,7 @@ Report, in the owner's language style:
 Then the next steps for the operator:
 1. Create the client's Supabase project.
 2. Run `python3 scripts/setup_client.py --client <name> --project-ref <ref> --owner <email>`, with `SUPABASE_DB_URL` set for that run. It writes the client's key files. It also rewrites `app/.env.local`, so the local app then serves this client.
-3. Create a Railway service for the client from this repo, with the client's Supabase settings as its variables (README, Deploy).
+3. Create a Railway service for the client from this repo, with the client's Supabase settings as its variables (docs/guide.md, Deploy).
 4. Add the client's tool keys to its key file, then run `/new-campaign <name> <slug>`.
 
 Nothing is seeded into the new client's database until setup runs.

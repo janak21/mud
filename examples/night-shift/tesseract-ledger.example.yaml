@@ -1,0 +1,47 @@
+# Tier A through a paired signal: p5_s2 counts only because p5_s1 was found too.
+domain: tesseract-ledger.example
+name: Tesseract Ledger
+archetype: saas_app
+pages:
+  - source: pricing_page
+    url: https://tesseract-ledger.example/pricing
+    html: |
+      <html><body><h1>Pricing</h1><p>Bookkeeping for companies with more than one legal entity.</p>
+      <h2>Standard</h2><p>$240 per month for three entities.</p>
+      <h2>Group</h2><p>$900 per month for twenty entities. Includes a 99.9% uptime agreement and a named contact.</p>
+      <p>All prices are without tax. You can change your plan at any time.</p></body></html>
+  - source: docs
+    url: https://tesseract-ledger.example/legal/service-agreement
+    html: |
+      <html><body><h1>Service agreement</h1><p>This agreement applies to customers on the Group plan.</p>
+      <p>After an incident of severity one, we send a written report with the timeline and the cause within three working days.</p>
+      <p>Service credits are a share of the monthly fee and are paid on the next invoice after the report is sent.</p></body></html>
+provider_data: []
+pass_a:
+  - {pain_id: 5, signal_id: p5_s1, weight: strong, page: "https://tesseract-ledger.example/legal/service-agreement", quote: "we send a written report with the timeline and the cause within three working days"}
+  - {pain_id: 5, signal_id: p5_s2, weight: strong, page: "https://tesseract-ledger.example/pricing", quote: "Includes a 99.9% uptime agreement and a named contact."}
+pass_b: {pain_id: 5, tier: A, score: 4, timing_signals: [], timing_score: 0, lead_persona: PRODUCT, rationale: "The Group plan promises a written report with a timeline within three working days, so someone has to build that timeline.", unmatched_notes: null}
+drafts:
+  - step: 1
+    subject: Three working days
+    proof_id: northwind_quiet_nights
+    body: |-
+      I saw your service agreement promises a written report with a timeline within three working days.
+
+      That timeline is probably rebuilt from chat messages by the person who just fixed the fault.
+      In Rotabell the incident keeps its own timeline, and the report is written from it.
+
+      I can write a one-page review of what your last report took to put together.
+      Want to see it?
+
+      PS: Northwind cut its night pages by 62% in the first month on Rotabell.
+  - step: 2
+    body: |-
+      Who puts the timeline together at Tesseract Ledger after a severity one incident?
+  - step: 3
+    body: |-
+      The review would show which parts of the report can be written while the incident is still open.
+      Do you want one?
+people:
+  - {first: Noor, last: Castellan, title: VP Product, email: noor@tesseract-ledger.example}
+  - {first: Felix, last: Dunmore, title: Chief Revenue Officer, email: felix@tesseract-ledger.example}

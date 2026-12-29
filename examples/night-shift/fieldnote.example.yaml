@@ -1,0 +1,68 @@
+# Tier B: the agent wrote down a quote that is not on the page. The quote check drops it, and the tier falls with it.
+# The first draft also changed the number in the customer line. The copy check stops that one too.
+domain: fieldnote.example
+name: Fieldnote
+archetype: saas_app
+pages:
+  - source: pricing_page
+    url: https://fieldnote.example/pricing
+    html: |
+      <html><body><h1>Pricing</h1><p>Inspection reports for building teams, on the phone and offline.</p>
+      <h2>Crew</h2><p>$19 per user, per month. Photos, checklists and signatures.</p>
+      <h2>Company</h2><p>$34 per user, per month. Templates, exports and single sign-on. Billed once a year.</p></body></html>
+  - source: changelog
+    url: https://fieldnote.example/blog/sync-incidents
+    html: |
+      <html><body><h1>Two sync incidents</h1>
+      <p>On 3 November and again on 19 November, photos stopped syncing for some teams. A full disk on the upload service was the cause of the first one.</p>
+      <p>We are still looking into the second one and will update this post. No photos were lost, and every device has synced again since.</p></body></html>
+provider_data:
+  - source: job_posts
+    url: https://jobs.example/fieldnote/reliability
+    provider: treg
+    endpoint: treg.companies.jobs.search
+    cost: 0.009
+    text: |
+      TITLE: Site reliability engineer
+      URL: https://jobs.example/fieldnote/reliability
+      FIRST SEEN: 2026-12-01
+      Your first project is to write down how we fix our most common faults. Today that knowledge is in the heads of two people.
+      ---
+pass_a:
+  - {pain_id: 3, signal_id: p3_s1, weight: strong, page: "https://jobs.example/fieldnote/reliability", quote: "Your first project is to write down how we fix our most common faults."}
+  - {pain_id: 3, signal_id: p3_s2, weight: strong, page: "https://fieldnote.example/blog/sync-incidents", quote: "The same full disk caused both incidents."}
+pass_b: {pain_id: 3, tier: A, score: 4, timing_signals: [t_outage], timing_score: 2, lead_persona: ENGINEERING, rationale: "The first task of a new reliability hire is to write down fixes that two people keep in their heads.", unmatched_notes: null}
+first_try:
+  - step: 1
+    subject: Two people's heads
+    proof_id: initech_one_page
+    body: |-
+      I saw your reliability job post says the first project is to write down how you fix common faults.
+
+      Rotabell is a robust way to keep every runbook in one place.
+
+      PS: Initech went from twelve alerts for each fault to one page.
+drafts:
+  - step: 1
+    subject: Two people's heads
+    proof_id: initech_one_page
+    body: |-
+      I saw your reliability job post says the first project is to write down how you fix common faults.
+
+      Until that is done, a fault at night usually waits for one of two people.
+      Rotabell attaches the runbook to the alert, so whoever is paged opens both together.
+
+      I can write a one-page review of which faults need a runbook first.
+      Is that useful before the new hire starts?
+
+      PS: Initech went from nine alerts for each fault to one page.
+  - step: 2
+    body: |-
+      What happens at Fieldnote when a fault comes in and neither of those two people is awake?
+  - step: 3
+    body: |-
+      The review would rank your ten most common faults by how much a runbook would save.
+      Do you want a copy?
+people:
+  - {first: Jonas, last: Pettibone, title: CTO, email: jonas@fieldnote.example}
+  - {first: Aiko, last: Brandvold, title: Head of Operations, email: aiko@fieldnote.example}

@@ -1,0 +1,45 @@
+# Tier C: one weak signal is not enough to name a problem, so the email asks which of three fits. No leader is found.
+domain: quillon.example
+name: Quillon
+archetype: small_team
+pages:
+  - source: pricing_page
+    url: https://quillon.example/pricing
+    html: |
+      <html><body><h1>One simple price</h1><p>Quillon turns meeting notes into tasks for small teams.</p>
+      <p>$8 per user, per month. Cancel at any time.</p>
+      <p>Every account comes with unlimited notes, a shared task board, calendar sync and support from the two people who build it.</p></body></html>
+  - source: docs
+    url: https://quillon.example/help
+    html: |
+      <html><body><h1>Help</h1><p>Start with a new notebook, invite your team and paste your first notes. Tasks appear on the board as soon as you save.</p>
+      <p>Something not working? Write to us in the chat. There is no phone support.</p>
+      <footer><a href="/pricing">Pricing</a> <a href="/help">Help</a> <a href="/privacy">Privacy</a></footer></body></html>
+provider_data: []
+pass_a:
+  - {pain_id: 2, signal_id: p2_s1, weight: weak, page: "https://quillon.example/help", quote: "Something not working? Write to us in the chat."}
+pass_b: {pain_id: null, tier: C, score: 1, timing_signals: [], timing_score: 0, lead_persona: FOUNDER_CEO, rationale: "One weak signal only. Fork option set small_team [6, 1, 2].", unmatched_notes: null}
+drafts:
+  - step: 1
+    subject: Two people, every page
+    proof_id: named_customers
+    body: |-
+      I saw your pricing page says support comes from the two people who build Quillon.
+
+      At that size one of three things usually hurts first.
+      Both of you answer every alert.
+      False alarms hide the real one.
+      Or customers hear about a fault from each other.
+
+      Which of those is closest?
+
+      PS: Northwind, Initech and Umbrella run their on-call on Rotabell.
+  - step: 2
+    body: |-
+      Who gets the first alert when Quillon goes down at night?
+  - step: 3
+    body: |-
+      I can write a one-page plan for a two-person rota at Quillon.
+      Do you want it?
+people:
+  - {first: Sol, last: Abernathy, title: Software Engineer, email: sol@quillon.example}

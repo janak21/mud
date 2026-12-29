@@ -1,0 +1,38 @@
+# Copy this file to campaigns/<slug>.yaml for each campaign. Slugs are unique across clients.
+
+slug: example-campaign
+name: Example campaign
+status: draft                   # draft | pilot | live | paused | done
+sender: null
+list_source: null               # where the companies come from
+
+scope:                          # the owner decides both before anything runs
+  company_count: null
+  contacts_per_company: null
+
+review_gate: 10                 # companies run end to end before the owner's review
+
+dedupe:
+  cooldown_days: 45             # skip a company that any campaign contacted within this window
+
+personas:
+  route_by: diagnosed_pain      # the lead persona comes from the pain
+  exclude: []
+
+offer:
+  type: null                    # one or two words, for example review
+  close: null                   # for example open_question
+  summary: null                 # one sentence; runs from the app give it to the model
+
+# reuse_days: {job_posts: 7}    # optional: days a stored snapshot is reused, per source (REUSE_DAYS in scripts/engine.py)
+
+data_provider:                  # treg | monid
+  primary: treg
+  fallback: monid
+
+approved_proofs: []             # per_campaign_approval proof ids this campaign may use
+
+sequence:                       # word_cap null = the default in voice_rules.yaml
+  - {step: 1, channel: email, word_cap: null, structure: null}
+  - {step: 2, channel: email, word_cap: null, structure: null}
+  - {step: 3, channel: email, word_cap: null, structure: null}

@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -123,9 +124,22 @@ def read_client(p, folder):
         p.name("person", (yaml.safe_load(f.read_text()) or {}).get("sender"))
 
 
-def read_leads(p, root):
+def product(folder):
+    f = folder / "config" / "pain_library.yaml"
+    return (yaml.safe_load(f.read_text()) or {}).get("product") if f.is_file() else None
+
+
+def is_example(repo, folder):
+    """clients/rotabell copied from examples/clients/rotabell is public already. Same folder name and same product, or it counts as private."""
+    public = repo / "examples" / "clients" / folder.name
+    return public.is_dir() and product(public) is not None and product(public) == product(folder)
+
+
+def read_leads(p, root, skip=()):
     exports = root / "exports"
     for f in exports.rglob("*") if exports.is_dir() else []:
+        if f.relative_to(exports).parts[0] in skip:
+            continue
         # a file or folder named after a domain (acme.com.json, acme.com.scores.txt, acme.com/): a company some campaign researched
         domain = re.sub(r"(\.(json|jsonl|txt|md|csv|html|log|scores|manifest|notes))+$", "", f.name)
         if re.fullmatch(r"([a-z0-9-]+\.)+[a-z]{2,10}", domain):
@@ -295,10 +309,14 @@ def load(repo):
             sys.exit(f"leak check: the private folder {f} is missing or has no clients/. Nothing was checked.")
     clients = 0
     for root in [repo, *folders]:
+        skip = set()
         for c in sorted((root / "clients").glob("*/config")) if (root / "clients").is_dir() else []:
+            if is_example(repo, c.parent):
+                skip.add(c.parent.name)
+                continue
             read_client(p, c.parent)
             clients += 1
-        read_leads(p, root)
+        read_leads(p, root, skip)
     terms = home(repo) / "terms.txt"
     for t in terms.read_text().splitlines() if terms.is_file() else []:
         if t.strip() and not t.startswith("#"):
@@ -416,6 +434,16 @@ def test():
         commit({"a.md": "Hello\n"})
         assert push()[0] == 0, push()
         git(repo, "push", "-q", "--no-verify", "origin", "main")
+
+        for where, line in (("examples/clients", "product: Bucketco"), ("clients", "product: Bucketco")):  # the public example, copied to try it
+            (repo / where / "bucketco" / "config").mkdir(parents=True)
+            (repo / where / "bucketco" / "config" / "pain_library.yaml").write_text(line + "\n")
+        assert said()[0] == 0
+        (repo / "clients" / "bucketco" / "config" / "pain_library.yaml").write_text("product: Veruca Salt\n")  # the copy became a real client
+        (repo / "examples" / "note.md").write_text("Veruca Salt")
+        assert said()[0] == 1
+        for x in ("clients", "examples"):
+            shutil.rmtree(repo / x)
 
         for name, files, message, expect in (
                 ("client", {"b.md": "for WonkaCorp"}, "work", "client: wonkacorp"), ("customer", {"b.md": "x", "c.ts": 'const a = "Slugworth";'}, "work", "slugworth"),

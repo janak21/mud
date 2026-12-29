@@ -1,0 +1,56 @@
+# Pages of the app's Knowledge section that people write: company, offers, icp, personas. No stage reads this file.
+# status: draft until the client's owner confirms the page. What is not known goes under `questions`, never a guess.
+
+version: 1
+
+pages:
+  - slug: company
+    title: Company
+    status: confirmed
+    domain: rotabell.example
+    sections:
+      - heading: What it is
+        source: https://rotabell.example
+        items:
+          - {label: Product, text: "On-call rotas, incident alerts and status pages in one app."}
+          - {label: Buyer, text: "Software companies with 20 to 300 people that run their own service."}
+          - {label: Not for, text: "Companies whose hosting partner answers every page."}
+    questions: []
+
+  - slug: offers
+    title: Offers
+    status: confirmed
+    sections:
+      - heading: What we offer
+        source: https://rotabell.example/pricing
+        items:
+          - {label: Rota review, text: "A one-page review of who gets paged, how often and for what."}
+    questions: []
+
+  - slug: icp
+    title: ICP
+    status: draft
+    sections:
+      - heading: Fit
+        source: exclusions.yaml and the first campaign
+        items:
+          - {label: Team, text: "At least one engineer on call every night."}
+          - {label: Sign, text: "Public postmortems, a status page or a reliability hire."}
+    questions:
+      - Is there a lower limit on company size?
+
+  - slug: personas
+    title: Personas
+    status: draft
+    sections:
+      - heading: Head of engineering
+        persona: ENGINEERING
+        source: pain_library.yaml
+        items:
+          - {label: Cares about, text: "Fewer pages, and none for things that can wait."}
+      - heading: Head of product
+        persona: PRODUCT
+        source: pain_library.yaml
+        items:
+          - {label: Cares about, text: "What customers see during an outage."}
+    questions: []

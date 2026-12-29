@@ -1,0 +1,16 @@
+# Stopped: the homepage says the company is becoming part of another one, so the agent stops before any email is written.
+domain: marlowe-maps.example
+name: Marlowe Maps
+archetype: api_platform
+pages:
+  - source: pricing_page
+    url: https://marlowe-maps.example/pricing
+    html: |
+      <html><body><h1>Pricing</h1><p>Marlowe Maps is now part of Globex. New accounts are closed.</p>
+      <p>Current customers keep their price of $0.40 per 1,000 map views until the end of March. After that, your account moves to Globex Maps.</p>
+      <p>Your keys keep working during the move. We will write to every account owner with the date and the next steps.</p></body></html>
+provider_data: []
+pass_a: []
+pass_b: {tier: STOP, pain_id: null, rationale: "The pricing page says Marlowe Maps is now part of Globex and closes to new accounts."}
+drafts: []
+people: []

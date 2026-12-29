@@ -1,0 +1,45 @@
+# The example campaign. `python3 scripts/demo.py` runs it on invented companies.
+
+slug: night-shift
+name: Night shift
+status: pilot
+sender: Robin
+list_source: Software companies with public incident reports
+
+scope:
+  company_count: 7
+  contacts_per_company: 2
+
+review_gate: 10
+
+dedupe:
+  cooldown_days: 45
+
+personas:
+  route_by: diagnosed_pain
+  exclude: []
+
+offer:
+  type: rota_review
+  close: open_question
+  summary: A one-page review of who gets paged, how often and for what
+
+data_provider:
+  primary: treg
+  fallback: monid
+
+approved_proofs: [umbrella_status_updates]
+
+sequence:
+  - step: 1
+    channel: email
+    word_cap: 90
+    structure: "One fact from their own pages. The problem that fact points to. How one Rotabell object fixes it. Offer the rota review. End with the proof line as a PS."
+  - step: 2
+    channel: email
+    word_cap: 40
+    structure: "One short question about how they handle this today."
+  - step: 3
+    channel: email
+    word_cap: 45
+    structure: "Say what the rota review would show, and ask if they want it."

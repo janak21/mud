@@ -935,7 +935,7 @@ def qa_check(body, step, channel, word_cap, rules, proof_line=None, proof_ok=Tru
     return errors, words
 
 
-# These rules block export ; every other QA error only warns.
+# These rules block export; every other QA error only warns.
 QA_BLOCKING = ("banned customer", "proof line not used word for word", "proof not approved for this campaign", "unknown proof_id")
 
 

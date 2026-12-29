@@ -3,6 +3,8 @@
 !.env.example
 **/node_modules
 app/.next
+examples
+docs
 exports
 supabase/.temp
 supabase/imports

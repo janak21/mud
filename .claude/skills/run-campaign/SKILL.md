@@ -21,7 +21,7 @@ Every stage below works only on companies whose status is the one before it (or 
 
 ## 1. List and intake (stage 0)
 
-Build candidates from the config's `list_source` with the provider, cheapest route first (check the price, run 10 to 25 items first). Measured routes on Treg (README, Data providers):
+Build candidates from the config's `list_source` with the provider, cheapest route first (check the price, run 10 to 25 items first). Measured routes on Treg (docs/guide.md, Data providers):
 
 - `exa.companies.search` with a description of the buyer, for example "logistics software companies with round-the-clock support": $0.007 a query. Run several phrasings and merge by domain.
 - `tomba.companies.similar` with one seed domain (the best Tier A companies so far): $0.0089 a seed.

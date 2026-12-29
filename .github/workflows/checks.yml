@@ -1,0 +1,60 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+      - run: npx tsc --noEmit
+
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - run: python3 scripts/demo.py --test
+      - run: |
+          python3 scripts/engine.py selftest
+          for s in client db check_config setup_client leak_check; do python3 scripts/$s.py --test; done
+          python3 .claude/hooks/guard.py --test
+          python3 bin/agent-cli --test
+
+  # What the README tells a new person to do: the example client on a real database, filled by the example campaign.
+  first-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: pip install pyyaml
+      - run: cp -r examples/clients/rotabell clients/rotabell
+      - run: python3 scripts/setup_client.py --client rotabell --local --owner ci@example.com > /tmp/setup.log || (grep -v -i password /tmp/setup.log; exit 1)
+      - run: python3 scripts/demo.py --load
+      - run: python3 scripts/check_rls.py --client rotabell

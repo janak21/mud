@@ -31,7 +31,7 @@ TABLE = re.compile(r"[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?")
 TRAILER = os.environ.get("AGENT_COAUTHOR", "")  # optional last line of a commit message
 SERVICE = os.environ.get("MUD_SERVICE", "mud")
 URL = os.environ.get("MUD_URL", "")  # your deployed app
-DOCS = {"design": "app/DESIGN.md", "rules": "CLAUDE.md", "context": "CONTEXT.md", "readme": "README.md"}
+DOCS = {"design": "app/DESIGN.md", "rules": "CLAUDE.md", "context": "CONTEXT.md", "readme": "README.md", "guide": "docs/guide.md"}
 PASS = {  # scripts run as they are: every argument goes straight through
     "engine": "scripts/engine.py", "setup": "scripts/setup_client.py", "pull-history": "scripts/pull_history.py",
     "import-csv": "scripts/import_instantly_csv.py", "scrape": "scripts/scrape.py", "brand": "scripts/brand_assets.py",

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { applyPainForm, planPainSave, readPainForms, readSources, type PainForm, type SaveState } from "@/lib/pain-edit";
 
-const text = readFileSync(path.join(__dirname, "../../tests/pain_library.fixture.yaml"), "utf8");
+const text = readFileSync(path.join(__dirname, "../../examples/clients/rotabell/config/pain_library.yaml"), "utf8");
 const sources = readSources(text);
 const forms = () => readPainForms(text);
 const slug = (id: number) => parse(text).pains.find((p: { id: number }) => p.id === id)?.slug ?? "new";
@@ -29,7 +29,7 @@ describe("pull into the YAML (delta only)", () => {
     const out = pull(text, { ...p2, name: "Silent outages v2", signals: p2.signals.map((s) => (s.id === "p2_s2" ? { ...s, active: false } : s)) });
     expect(changed(text, out)).toEqual(["    name: Silent outages v2",
       '      - {id: p2_s2, signal: "Forum thread asking whether the service is down", source: reviews_community, method: provider_data, weight: strong, active: false}']);
-    expect(out).toContain("# p2_s1 weak and p2_s3 off: Pat 2026-10-08");
+    expect(out).toContain("# p2_s1 weak and p2_s3 off: Robin 2026-10-08");
   });
 
   it("a pain or signal the file lacks is added with the ids from Supabase; nothing is removed", () => {

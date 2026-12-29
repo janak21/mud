@@ -1,0 +1,4 @@
+# Fixed monthly tools you pay for to run this client. The Cost page adds them to the data spend. Leave out tools the client pays for.
+# monthly_usd: 0 for a free plan. until: the last day it was paid for, null while active.
+tools:
+  - {tool: Hosting, monthly_usd: 5, since: 2026-11-01, until: null, note: Example amount}
