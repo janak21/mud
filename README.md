@@ -7,6 +7,8 @@ Mud finds out which problem a company really has, from its own public pages, and
 - **An engine** that Claude Code runs: it reads a company's pricing page, docs, changelog and job posts, writes down exact quotes, and picks one problem from a list you wrote.
 - **A web app** where your team sees every company, quote, score, email and cost, edits the copy, and exports the contacts.
 
+![The review app: Fieldnote dropped to Tier B because one of its two quotes is not on the page](docs/images/app.webp)
+
 AI agents do the reading and the writing. Everything that must be right is plain code: a quote that is not on the page is dropped, a tier comes only from quotes that were found, and a customer line with a changed number is blocked.
 
 ## Try it in a minute
@@ -33,7 +35,13 @@ The agents' answers in the demo are examples stored in [`examples/night-shift/`]
 
 ## See it in the app
 
-Needs Docker, Node 22.9+, the [Supabase CLI](https://supabase.com/docs/guides/cli) and `psql`. Everything stays on your machine.
+The quickest way needs only Docker. It is the live demo, with the same invented companies, read only:
+
+```bash
+docker build -f demo/Dockerfile -t mud-demo . && docker run --rm -p 3000:3000 mud-demo    # http://localhost:3000
+```
+
+To edit, add people and run it like a client's install, you need Docker, Node 22.9+, the [Supabase CLI](https://supabase.com/docs/guides/cli) and `psql`. Everything stays on your machine.
 
 ```bash
 cp -r examples/clients/rotabell clients/rotabell
@@ -70,6 +78,7 @@ Boxes are code, hexagons are Claude Code agents. Each company has one status and
 | Agents, skills and guard hooks | [`.claude/`](.claude) | Claude Code |
 | Database, access rules, job queue | [`supabase/migrations/`](supabase/migrations) | Postgres on Supabase, row-level security |
 | Review app | [`app/`](app) | Next.js, React, Tailwind, AG Grid |
+| Live demo | [`demo/`](demo) | One container: the app, Postgres and PostgREST |
 
 Some choices worth a look:
 
@@ -101,7 +110,7 @@ python3 scripts/engine.py selftest          # the engine
 python3 scripts/demo.py --test              # the example campaign, end to end
 ```
 
-GitHub runs these on every push, and also sets up the example client on a real database.
+GitHub runs these on every push, sets up the example client on a real database, and builds the demo.
 
 ## Licence
 

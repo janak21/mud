@@ -4,8 +4,10 @@ import { getAppUser } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkPassword } from "@/lib/users";
+import { isDemo } from "@/lib/demo";
 
 export async function changePassword(_prev: { error?: string }, form: FormData): Promise<{ error?: string }> {
+  if (isDemo()) redirect("/");
   const me = await getAppUser();
   if (!me) redirect("/login");
   const password = String(form.get("password") ?? "");

@@ -3,6 +3,7 @@ import { requireMember } from "@/lib/auth";
 import { supabaseMarkStore } from "@/lib/mark-store";
 import { excludeCompany, removeContact } from "@/lib/marks";
 import { eachRow, tally } from "@/lib/bulk";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 type ActionResult = { error?: string; ok?: string };
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -14,6 +15,7 @@ function done(r: { error?: string }, ok: string): ActionResult {
 }
 
 export async function removeContactAction(input: { campaign: string; contactId: string; reason: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
   return done(await removeContact(supabaseMarkStore(), me, { campaign, contactId: str(input?.contactId), reason: str(input?.reason) }),
@@ -21,6 +23,7 @@ export async function removeContactAction(input: { campaign: string; contactId: 
 }
 
 export async function excludeCompanyAction(input: { campaign: string; companyId: string; reason: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
   return done(await excludeCompany(supabaseMarkStore(), me, { campaign, companyId: str(input?.companyId), reason: str(input?.reason) }),
@@ -31,6 +34,7 @@ export async function excludeCompanyAction(input: { campaign: string; companyId:
 const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 1000) : []);
 
 export async function removeContactsAction(input: { campaign: string; contactIds: string[]; reason: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign), reason = str(input?.reason), store = supabaseMarkStore();
   const { done: n, errors } = await eachRow(ids(input?.contactIds), (contactId) => removeContact(store, me, { campaign, contactId, reason }));
@@ -39,6 +43,7 @@ export async function removeContactsAction(input: { campaign: string; contactIds
 }
 
 export async function excludeCompaniesAction(input: { campaign: string; companyIds: string[]; reason: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign), reason = str(input?.reason), store = supabaseMarkStore();
   const { done: n, errors } = await eachRow(ids(input?.companyIds), (companyId) => excludeCompany(store, me, { campaign, companyId, reason }));

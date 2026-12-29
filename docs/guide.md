@@ -39,6 +39,7 @@ clients/<name>/.env        that client's keys (gitignored); .env.app is the app'
 supabase/migrations/       schema (the same for every client)
 supabase/imports/<name>/   generated history imports (gitignored)
 scripts/                   engine and helpers (see `--help` on each); client.py lists the clients, demo.py runs the example
+demo/                      the live demo, one container (demo/README.md)
 examples/                  an invented client (clients/rotabell/) and its sample campaign (night-shift/)
 .claude/skills/            /new-client, /new-campaign, /run-campaign
 .claude/agents/            pass-a, pass-b

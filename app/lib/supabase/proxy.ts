@@ -1,11 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_COOKIE, isDemo } from "@/lib/demo";
 import { requireEnv } from "@/lib/env";
 
 const OPEN = ["/login", "/health"]; // /health: Railway and the uptime monitor call it signed out
 
 // Refreshes the session cookie on every request and sends signed-out people to /login.
 export async function updateSession(request: NextRequest) {
+  if (isDemo()) {
+    const open = [...OPEN, "/demo"].some((p) => request.nextUrl.pathname.startsWith(p)) || request.cookies.has(DEMO_COOKIE);
+    return open ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/login", request.nextUrl));
+  }
   let response = NextResponse.next({ request });
   const supabase = createServerClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_PUBLISHABLE_KEY"), {
     cookies: {

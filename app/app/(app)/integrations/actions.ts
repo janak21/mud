@@ -6,9 +6,11 @@ import { errorText, reportError, stackOf } from "@/lib/app-errors";
 import type { Destination } from "@/lib/export";
 import { disconnectHubspot } from "@/lib/hubspot-store";
 import { removeKey, saveKey } from "@/lib/sequencer-keys";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 // Mud forgets the connection. HubSpot still lists the app until someone removes it there (Settings → Connected apps).
 export async function disconnectHubspotAction() {
+  if (isDemo()) redirect("/integrations");
   await requireOwner();
   await disconnectHubspot();
   redirect("/integrations?hubspot=disconnected");
@@ -27,6 +29,7 @@ async function safely(path: string, f: () => Promise<State>): Promise<State> {
 
 // Owners only. The key is checked with the sequencer, then stored sealed; it is never sent back to the browser.
 export async function saveSequencerKeyAction(_p: State, f: FormData): Promise<State> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireOwner();
   const d = dest(f.get("dest")), key = String(f.get("key") ?? "").trim();
   if (!d) return { error: "Unknown service." };
@@ -35,6 +38,7 @@ export async function saveSequencerKeyAction(_p: State, f: FormData): Promise<St
 }
 
 export async function removeSequencerKeyAction(_p: State, f: FormData): Promise<State> {
+  if (isDemo()) return { error: DEMO_NOTE };
   await requireOwner();
   const d = dest(f.get("dest"));
   if (!d) return { error: "Unknown service." };

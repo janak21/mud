@@ -6,6 +6,7 @@ import { requireMember } from "@/lib/auth";
 import type { Json } from "@/lib/database.types";
 import { adminClient } from "@/lib/supabase/admin";
 import { cleanState, cleanViewName, isViewTable, type SavedView, type ViewState } from "@/lib/views";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 type Saved = { view: SavedView } | { error: string };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -22,6 +23,7 @@ const asView = (r: { view_id: string; name: string; state: Json }): SavedView =>
 const asJson = (s: ViewState) => s as unknown as Json; // a grid's filters and columns, already checked by cleanState
 
 export async function saveViewAction(input: { table: string; name: string; state: ViewState }): Promise<Saved> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(async () => {
     const me = await requireMember();
     const name = cleanViewName(input?.name), state = cleanState(input?.state);
@@ -37,6 +39,7 @@ export async function saveViewAction(input: { table: string; name: string; state
 }
 
 export async function updateViewAction(input: { id: string; state: ViewState }): Promise<Saved> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(async () => {
     await requireMember();
     const state = cleanState(input?.state);
@@ -49,6 +52,7 @@ export async function updateViewAction(input: { id: string; state: ViewState }):
 }
 
 export async function deleteViewAction(input: { id: string }): Promise<{ ok: true } | { error: string }> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(async () => {
     await requireMember();
     if (!UUID.test(String(input?.id))) return { error: "This view could not be deleted." };

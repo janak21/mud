@@ -1,5 +1,7 @@
 import "server-only";
+import { cookies } from "next/headers";
 import { cache } from "react";
+import { DEMO_COOKIE, DEMO_USER, isDemo } from "@/lib/demo";
 import { adminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { AppUser, Role, UserStore } from "@/lib/users";
@@ -8,8 +10,8 @@ import type { AppUser, Role, UserStore } from "@/lib/users";
 // both ask, and a server action asks again in its own request, so a turn-off or a role change still takes effect at once.
 export const getAppUser = cache(async (): Promise<AppUser | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const sub = data?.claims?.sub;
+  // the demo has no accounts: everyone is Guest, and the key the app reads with says so to the database as well
+  const sub = isDemo() ? ((await cookies()).has(DEMO_COOKIE) ? DEMO_USER : undefined) : (await supabase.auth.getClaims()).data?.claims?.sub;
   if (!sub) return null;
   const { data: row } = await supabase.from("app_users").select("email, name, role, must_change_password, disabled_at").eq("user_id", sub).maybeSingle();
   if (!row || row.disabled_at) return null;

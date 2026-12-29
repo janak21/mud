@@ -4,11 +4,13 @@ import { requireOwner } from "@/lib/auth";
 import { planPainSave, readSources, type PainForm } from "@/lib/pain-edit";
 import { loadClientConfig } from "@/lib/rules";
 import { adminClient } from "@/lib/supabase/admin";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 // Saving a pain writes Supabase only, in one transaction (save_pain_from_app), and marks the pain "waiting to pull".
 // The next Claude Code session pulls it into the client's pain_library.yaml (app/scripts/pull-pains.ts); until then the seed
 // refuses to run, so the older YAML can't overwrite it. Works wherever the app runs, deployed or local.
 export async function savePainAction(form: PainForm): Promise<{ error?: string; ok?: string }> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireOwner();
   const db = adminClient();
   const [pains, signals, proofs, client] = await Promise.all([

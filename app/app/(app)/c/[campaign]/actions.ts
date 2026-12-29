@@ -4,6 +4,7 @@ import { draftQa } from "@/lib/draft-qa";
 import { supabaseDraftStore } from "@/lib/draft-store";
 import { acceptSuggestion, rejectSuggestion, saveDraft, type Qa } from "@/lib/drafts";
 import { loadQaContext } from "@/lib/qa-context";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 type ActionResult = { error?: string; ok?: string };
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -25,6 +26,7 @@ const baseOf = (v: unknown) => {
 };
 
 export async function saveDraftAction(input: { campaign: string; draftId: string; subject: string | null; body: string; base?: { subject: string | null; body: string } }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
   const r = await saveDraft(supabaseDraftStore(), await qaFor(campaign), me,
@@ -34,6 +36,7 @@ export async function saveDraftAction(input: { campaign: string; draftId: string
 }
 
 export async function acceptSuggestionAction(input: { campaign: string; draftId: string; seen?: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
   const r = await acceptSuggestion(supabaseDraftStore(), await qaFor(campaign), me, { campaign, draftId: str(input?.draftId), seen: typeof input?.seen === "string" ? input.seen : undefined });
@@ -41,6 +44,7 @@ export async function acceptSuggestionAction(input: { campaign: string; draftId:
 }
 
 export async function rejectSuggestionAction(input: { campaign: string; draftId: string }): Promise<ActionResult> {
+  if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
   return done(await rejectSuggestion(supabaseDraftStore(), me, { campaign, draftId: str(input?.draftId) }), "Kept the current text.");

@@ -1,0 +1,14 @@
+**/.env
+**/.env.*
+!.env.example
+**/node_modules
+app/.next
+clients/*
+!clients/README.md
+exports
+supabase/.temp
+supabase/.branches
+supabase/imports
+.git
+**/__pycache__
+.DS_Store

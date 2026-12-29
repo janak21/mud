@@ -7,6 +7,7 @@ import { loadQaContext } from "@/lib/qa-context";
 import { destinationOf, outfloSenders, previewPush, push, type PushMode, type PushOutcome, type PushPreview, type Scope, type Sender } from "@/lib/push";
 import { sequencerApi } from "@/lib/sequencer-keys";
 import { errorText, reportError, stackOf } from "@/lib/app-errors";
+import { DEMO_NOTE, isDemo } from "@/lib/demo";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -46,6 +47,7 @@ export async function previewPushAction(input: { campaign: string; mode: PushMod
 
 // Owners and Editors alike: the confirm dialog is the gate, and the campaign always lands as a draft.
 export async function pushAction(input: { campaign: string; mode: PushMode; scope: Scope; expect: string[]; name: string; senderId?: string }): Promise<PushOutcome> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(async () => {
     const me = await requireMember();
     const m = mode(input?.mode), campaign = str(input?.campaign);

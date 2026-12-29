@@ -12,6 +12,7 @@ import { loadItem, stepSettings } from "@/lib/run-store";
 import { worker } from "@/lib/run-worker-instance";
 import { adminClient } from "@/lib/supabase/admin";
 import { errorText, reportError, stackOf } from "@/lib/app-errors";
+import { DEMO_AI_NOTE, DEMO_NOTE, isDemo } from "@/lib/demo";
 
 type Result = { error?: string; ok?: string };
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -30,6 +31,7 @@ async function reported<T>(f: () => Promise<T>): Promise<T | { error: string }> 
 }
 
 export async function saveColumnAction(input: { campaign: string; step: number; structure: string; wordCap: number | null; model: string | null }): Promise<Result> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(() => saveColumn(input));
 }
 async function saveColumn(input: { campaign: string; step: number; structure: string; wordCap: number | null; model: string | null }): Promise<Result> {
@@ -89,6 +91,7 @@ async function eligibility(campaign: string, step: number, companyIds: string[])
 }
 
 export async function previewRunAction(input: { campaign: string; step: number; companyIds: string[] }): Promise<{ error?: string; runnable?: number; skipped?: string; estimate?: string; model?: string }> {
+  if (isDemo()) return { error: DEMO_AI_NOTE };
   return reported(() => previewRun(input));
 }
 async function previewRun(input: { campaign: string; step: number; companyIds: string[] }): Promise<{ error?: string; runnable?: number; skipped?: string; estimate?: string; model?: string }> {
@@ -114,6 +117,7 @@ async function previewRun(input: { campaign: string; step: number; companyIds: s
 }
 
 export async function startRunAction(input: { campaign: string; step: number; companyIds: string[]; scope: string }): Promise<{ error?: string; ok?: string; runId?: string }> {
+  if (isDemo()) return { error: DEMO_AI_NOTE };
   return reported(() => startRun(input));
 }
 async function startRun(input: { campaign: string; step: number; companyIds: string[]; scope: string }): Promise<{ error?: string; ok?: string; runId?: string }> {
@@ -151,6 +155,7 @@ async function startRun(input: { campaign: string; step: number; companyIds: str
 }
 
 export async function stopRunAction(input: { campaign: string; runId: string }): Promise<Result> {
+  if (isDemo()) return { error: DEMO_NOTE };
   return reported(() => stopRun(input));
 }
 async function stopRun(input: { campaign: string; runId: string }): Promise<Result> {
