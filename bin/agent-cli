@@ -1,0 +1,567 @@
+#!/usr/bin/env python3
+"""One place for what agents kept re-deriving in this repo. Terse output for agents, --json on every subcommand.
+
+    bin/agent-cli                     # list subcommands
+    bin/agent-cli <subcommand> --help
+    bin/agent-cli --test              # self-check, no network
+
+The client comes from --client, else MUD_CLIENT, else the --campaign's owner. There is no default: never guess one.
+It wraps scripts/ and never reads key files, so it cannot print a key. It has no way to reach Instantly, OutFlo or Clay.
+"""
+import argparse
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "app"
+sys.path.insert(0, str(ROOT / "scripts"))
+import client  # noqa: E402
+
+SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{0,79}")
+TABLE = re.compile(r"[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)?")
+TRAILER = os.environ.get("AGENT_COAUTHOR", "")  # optional last line of a commit message
+SERVICE = os.environ.get("MUD_SERVICE", "mud")
+URL = os.environ.get("MUD_URL", "")  # your deployed app
+DOCS = {"design": "app/DESIGN.md", "rules": "CLAUDE.md", "context": "CONTEXT.md", "readme": "README.md"}
+PASS = {  # scripts run as they are: every argument goes straight through
+    "engine": "scripts/engine.py", "setup": "scripts/setup_client.py", "pull-history": "scripts/pull_history.py",
+    "import-csv": "scripts/import_instantly_csv.py", "scrape": "scripts/scrape.py", "brand": "scripts/brand_assets.py",
+    "manifests": "scripts/manifests.py", "refresh-history": "scripts/refresh_history.sh",
+}
+COUNTS = ("campaigns", "companies", "campaign_companies", "contacts", "drafts", "evidence", "diagnoses", "snapshots",
+          "provider_calls", "outcomes", "historical_touches", "learnings", "runs", "app_errors", "flags", "table_views")
+
+
+def die(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd, cwd=ROOT, timeout=600, env=None):
+    """(exit code, stdout and stderr). A missing tool or a timeout is a failed exit, never a traceback."""
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, stdin=subprocess.DEVNULL,
+                           env={**os.environ, "NO_COLOR": "1", "FORCE_COLOR": "0", **(env or {})})
+        return r.returncode, r.stdout + r.stderr
+    except FileNotFoundError:
+        return 127, f"{cmd[0]}: not installed"
+    except subprocess.TimeoutExpired:
+        return 124, f"{cmd[0]}: timed out after {timeout}s"
+
+
+def cell(v, width=70):
+    s = "-" if v is None else json.dumps(v, default=str) if isinstance(v, (list, dict)) else str(v)
+    s = s.replace("\n", " ").replace("\t", " ")
+    return s if len(s) <= width else s[:width - 1] + "…"
+
+
+def show(a, data):
+    """Rows as a tab table, a dict as key=value, text as it is. --json gives the whole value."""
+    if getattr(a, "json", False):
+        print(json.dumps(data, default=str))
+    elif isinstance(data, dict):
+        print(" ".join(f"{k}={cell(v)}" for k, v in data.items()))
+    elif isinstance(data, list) and data and isinstance(data[0], dict):
+        print("\t".join(data[0]))
+        for r in data:
+            print("\t".join(cell(v) for v in r.values()))
+    elif isinstance(data, list):
+        print("\n".join(map(str, data)) if data else "0 rows")
+    else:
+        print(data)
+
+
+def db(a):
+    import db as d  # psql is only needed by the data subcommands
+    d.use(client.pick(getattr(a, "client", None), getattr(a, "campaign", None)))
+    return d
+
+
+def q(a, sql):
+    return db(a).query(sql.strip().rstrip(";"))  # db.py wraps one statement, so a trailing ; would break it
+
+
+def slug(s):
+    if not SLUG.fullmatch(s):
+        die(f"bad campaign: {s}")
+    return s
+
+
+def only(a, column="campaign_id", word="where"):
+    return f"{word} {column} = '{slug(a.campaign)}'" if getattr(a, "campaign", None) else ""
+
+
+# --- verify
+
+def step(name, cmd, cwd=ROOT, summary=None):
+    t = time.time()
+    code, out = run(cmd, cwd=cwd)
+    print(f"{name} {'ok' if code == 0 else 'FAIL'} {time.time() - t:.0f}s{' ' + summary(out) if summary else ''}", flush=True)
+    if code:
+        print("\n".join(out.strip().splitlines()[-40:]))
+    return code
+
+
+def vitest_line(out):
+    m = re.search(r"Tests\s+(.+)", out)
+    return m.group(1).strip() if m else ""
+
+
+def checks():
+    for name, cmd, s in (("tsc", ["npx", "tsc", "--noEmit"], None), ("lint", ["npm", "run", "--silent", "lint"], None),
+                         ("test", ["npx", "vitest", "run"], vitest_line)):
+        if step(name, cmd, APP, s):
+            return 1
+    return 0
+
+
+def c_check(a):
+    sys.exit(checks())
+
+
+def c_test(a):
+    sys.exit(step("test", ["npx", "vitest", "run", *a.pattern], APP, vitest_line))
+
+
+def c_selftest(a):
+    py = sys.executable
+    bad = 0
+    for name, cmd in (("engine", [py, "scripts/engine.py", "selftest"]), ("db", [py, "scripts/db.py", "--test"]), ("client", [py, "scripts/client.py", "--test"]),
+                      ("config", [py, "scripts/check_config.py", "--test"]), ("guard", [py, ".claude/hooks/guard.py", "--test"]), ("agent-cli", [py, __file__, "--test"])):
+        bad += bool(step(name, cmd))
+    sys.exit(1 if bad else 0)
+
+
+def c_script(a):
+    """rls, config: a read-only check, for one client."""
+    sys.exit(step(a.script, [sys.executable, f"scripts/{a.script}", "--client", client.pick(a.client).name]))
+
+
+# --- git and deploy
+
+def git(*args):
+    return run(["git", *args])[1].strip()
+
+
+def c_ship(a):
+    branch = git("branch", "--show-current")
+    if branch in ("main", "master", ""):
+        die(f"refusing to commit on {branch or 'a detached head'}: branch first")
+    if checks():
+        die("not committed: checks failed")
+    if run(["git", "add", "--", *a.paths])[0]:
+        die("git add failed")
+    code, out = run(["git", "commit", "-q", "-m", f"{a.message}\n\n{TRAILER}".strip()])
+    if code:
+        die(out)
+    code, out = run(["git", "push", "-q", "-u", "origin", "HEAD"])
+    if code:
+        die(f"committed, not pushed: {out}")
+    show(a, {"pushed": git("log", "--oneline", "-1"), "branch": branch})
+
+
+def deployments():
+    code, out = run(["railway", "deployment", "list", "--service", SERVICE, "--json"], timeout=30)
+    try:
+        return json.loads(out) if code == 0 else []
+    except ValueError:
+        return []
+
+
+def short(d):
+    m = d.get("meta") or {}
+    return {"id": d["id"][:8], "status": d.get("status"), "at": str(d.get("createdAt"))[:19], "commit": (m.get("commitHash") or "-")[:7], "by": m.get("reason")}
+
+
+def c_deploy(a):
+    before = (deployments() or [{}])[0].get("id")
+    new = None
+    for _ in range(5):  # the upload itself fails often, before any build starts
+        run(["railway", "up", "--service", SERVICE, "--detach"], timeout=180)
+        time.sleep(12)
+        latest = (deployments() or [{}])[0]
+        if latest.get("id") and latest["id"] != before:
+            new = latest["id"]
+            break
+    if not new:
+        die("no new deployment started")
+    t = time.time()
+    while time.time() - t < a.wait:  # follows this id, so an older success cannot pass for it
+        d = next((x for x in deployments() if x["id"] == new), None)
+        s = d.get("status") if d else "GONE"
+        if s == "SUCCESS":
+            show(a, {"deploy": new[:8], "status": s, "secs": int(time.time() - t), "branch": git("branch", "--show-current")})
+            return
+        if s in ("FAILED", "CRASHED", "REMOVED", "GONE"):
+            die(f"deploy {new[:8]} {s}")
+        time.sleep(10)
+    die(f"deploy {new[:8]} still {s} after {a.wait}s")
+
+
+def probe(url):
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args): return None
+    try:
+        r = urllib.request.build_opener(NoRedirect).open(url, timeout=15)
+        return r.status, ""
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Location") or ""
+    except OSError as e:
+        return 0, str(e)
+
+
+def c_live(a):
+    if not a.url:
+        die("set MUD_URL or pass --url")
+    show(a, [dict(zip(("path", "code", "to"), (p, *probe(a.url.rstrip("/") + p)))) for p in a.paths])
+
+
+def c_state(a):
+    run(["git", "fetch", "-q", "origin", "main"], timeout=20)
+    drift = git("rev-list", "--left-right", "--count", "origin/main...HEAD").split()
+    out = {"branch": git("branch", "--show-current"), "head": git("log", "-1", "--format=%h %s")[:60], "dirty": len(git("status", "--porcelain").splitlines()),
+           "behind_main": drift[0] if drift else "?", "ahead_main": drift[1] if len(drift) > 1 else "?"}
+    if not a.local:
+        code, prs = run(["gh", "pr", "list", "--state", "open", "--json", "number,headRefName"], timeout=20)
+        out["open_prs"] = [f"#{p['number']} {p['headRefName']}" for p in json.loads(prs)] if code == 0 else "?"
+        live = deployments()
+        out["live"] = " ".join(str(v) for v in short(live[0]).values()) if live else "?"
+    show(a, out)
+
+
+def c_pr(a):
+    if a.create:
+        code, out = run(["gh", "pr", "create", "--base", "main", "--title", a.create, "--body-file", a.body_file or die("--create needs --body-file")], timeout=30)
+        return print(out.strip().splitlines()[-1]) if code == 0 else die(out.strip())
+    code, out = run(["gh", "pr", "view", *([str(a.number)] if a.number else []), "--json", "number,state,mergeable,mergeStateStatus,headRefName,url"], timeout=20)
+    show(a, json.loads(out)) if code == 0 else die(out.strip())
+
+
+def c_logs(a):
+    out = run(["railway", "logs", "--service", SERVICE], timeout=30)[1]
+    show(a, [l for l in out.splitlines() if not a.grep or re.search(a.grep, l, re.I)][-a.lines:])
+
+
+def c_serve(a):
+    if a.stop:
+        pid = run(["lsof", "-ti", f":{a.port}", "-sTCP:LISTEN"])[1].split()
+        # only a Next server: this must never kill someone else's process on the port
+        if pid and "next" in run(["ps", "-o", "command=", "-p", pid[0]])[1]:
+            os.kill(int(pid[0]), signal.SIGTERM)
+            print(f"stopped {pid[0]}")
+        else:
+            print(f"no next server on {a.port}")
+        return
+    subprocess.Popen(["npx", "next", "dev", "-p", str(a.port)], cwd=APP, env={**os.environ, "LLM_KEY": ""}, stdin=subprocess.DEVNULL,  # blank LLM_KEY: no run worker
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    for _ in range(60):
+        code = probe(f"http://localhost:{a.port}/login")[0]
+        if code:
+            show(a, {"url": f"http://localhost:{a.port}", "login": code})
+            return
+        time.sleep(1)
+    die("server did not answer in 60s")
+
+
+# --- data
+
+def c_sql(a):
+    show(a, q(a, a.query))
+
+
+def c_apply(a):
+    for f in a.files:
+        db(a).apply(f)
+    print(f"applied {len(a.files)}")
+
+
+def c_seed(a):
+    c = client.pick(a.client)
+    if step("seed", [sys.executable, "scripts/seed_from_config.py", "--client", c.name]):
+        sys.exit(1)
+    if not a.dry:
+        sys.exit(step("apply", [sys.executable, "scripts/db.py", "--client", c.name, "apply", str(c.seed)]))
+
+
+def c_schema(a):
+    if not TABLE.fullmatch(a.table):
+        die(f"bad table: {a.table}")
+    schema, _, name = a.table.rpartition(".")
+    rows = q(a, f"select column_name, data_type, is_nullable from information_schema.columns where table_schema = '{schema or 'public'}' and table_name = '{name}' order by ordinal_position")
+    if not rows:
+        die(f"no table {a.table}")
+    show(a, rows) if a.json else print(",".join(f"{r['column_name']}:{r['data_type']}" for r in rows))
+
+
+def c_tables(a):
+    show(a, q(a, "select table_name, table_type from information_schema.tables where table_schema = 'public' order by 2, 1"))
+
+
+def c_counts(a):
+    show(a, {r["tbl"]: r["n"] for r in q(a, " union all ".join(f"select '{t}' as tbl, count(*) as n from {t}" for t in COUNTS))})
+
+
+def pending(files, applied):
+    """Migration files by version: (not applied, versions two files share)."""
+    seen = Counter(f.split("_")[0] for f in files)
+    return [f for f in files if f.split("_")[0] not in applied], [v for v, n in seen.items() if n > 1]
+
+
+def c_migrations(a):
+    files = sorted(p.name for p in (ROOT / "supabase" / "migrations").glob("*.sql"))
+    applied = {r["version"] for r in q(a, "select version from supabase_migrations.schema_migrations")}
+    todo, twins = pending(files, applied)
+    show(a, {"files": len(files), "applied": len(applied), "pending": todo, "shared_version": twins})
+
+
+def c_policies(a):
+    if a.table and not TABLE.fullmatch(a.table):
+        die(f"bad table: {a.table}")
+    where = f"and tablename = '{a.table}'" if a.table else ""
+    show(a, q(a, f"select tablename, policyname, cmd, roles from pg_policies where schemaname = 'public' {where} order by 1, 2"))
+
+
+def c_status(a):
+    show(a, q(a, f"select campaign_id, status, count(*) as n from campaign_companies {only(a)} group by 1, 2 order by 1, 3 desc"))
+
+
+def c_drafts(a):
+    if a.list:
+        show(a, q(a, f"""select co.domain, coalesce(c.full_name, '(company)') as who, d.step, d.draft_id, d.qa_errors, d.suggested_at::date as suggested
+            from drafts d join companies co using (company_id) left join contacts c using (contact_id)
+            where (d.qa_passed = false or d.suggested_at is not null) {only(a, 'd.campaign_id', 'and')} order by 1, 2, 3"""))
+    else:
+        show(a, q(a, f"""select campaign_id, count(*) as drafts, count(*) filter (where qa_passed = false) as warnings,
+            count(*) filter (where suggested_at is not null) as suggestions, count(*) filter (where human_edited) as edited from drafts {only(a)} group by 1"""))
+
+
+def c_errors(a):
+    show(a, q(a, f"select at, source, left(message, 120) as message, path from app_errors order by at desc limit {a.limit}"))
+
+
+def c_runs(a):
+    show(a, q(a, f"select run_id, campaign_id, step, model, status, stop_reason, done, failed, total, cost_usd, created_at from runs {only(a)} order by created_at desc limit {a.limit}"))
+
+
+def c_cost(a):
+    show(a, q(a, f"""select {a.by}, sum(calls) as calls, sum(ok_calls) as ok, sum(empty_calls) as empty, sum(stopped_calls) as stopped,
+        round(sum(cost_usd), 2) as usd, round(sum(empty_cost_usd), 2) as empty_usd, round(sum(stopped_cost_usd), 2) as stopped_usd
+        from v_cost_lines {only(a)} group by 1 order by usd desc nulls last limit {a.limit}"""))
+
+
+def c_board(a):
+    show(a, q(a, "select campaign_id, name, status, sends, replies, positive_replies, meetings from v_campaign_scoreboard order by sends desc nulls last"))
+
+
+def c_flags(a):
+    show(a, q(a, f"""select f.flag_id, f.campaign_id, co.domain, left(f.note, 80) as note, f.created_by, f.created_at::date as at from flags f join companies co using (company_id)
+        where f.status = 'open' {only(a, 'f.campaign_id', 'and')} order by f.created_at"""))
+
+
+# --- repo
+
+def hits(pattern, paths, word=False, tests=True):
+    spec = [f":(literal){p}" for p in paths] or ["."]
+    spec += ([] if tests else [":(exclude)*.test.*"]) + [":(exclude)*package-lock.json", ":(exclude)*database.types.ts"]
+    code, out = run(["git", "grep", "-n", "-I", "-E", *(["-w"] if word else []), "-e", pattern, "--", *spec])
+    if code > 1:
+        die(out.strip())
+    return [dict(zip(("file", "line", "text"), l.split(":", 2))) for l in out.splitlines() if l.count(":") >= 2]
+
+
+def lines_of(rows, limit):
+    return [f"{r['file']}:{r['line']}: {r['text'].strip()[:130]}" for r in rows[:limit]] + ([f"+{len(rows) - limit} more"] if len(rows) > limit else [])
+
+
+def c_find(a):
+    rows = hits(a.pattern, a.paths)
+    show(a, rows if a.json else lines_of(rows, a.limit))
+
+
+def c_callers(a):
+    rows = hits(a.symbol, [], word=True, tests=False)
+    if not a.json:
+        print(f"{len(rows)} uses in {len({r['file'] for r in rows})} files")
+    show(a, rows if a.json else lines_of(rows, a.limit))
+
+
+def route(path):
+    """(app)/c/[campaign]/page.tsx -> /c/[campaign]. Next drops (groups) from the URL."""
+    return "/" + "/".join(p for p in Path(path).parts[:-1] if not (p.startswith("(") and p.endswith(")")))
+
+
+def c_routes(a):
+    base = APP / "app"
+    rows = [{"url": route(p.relative_to(base)), "kind": p.stem, "file": str(p.relative_to(ROOT))} for p in sorted(base.rglob("*")) if p.name in ("page.tsx", "route.ts")]
+    show(a, [r for r in rows if not a.filter or a.filter in r["url"]])
+
+
+def outline(text, suffix):
+    pat = {".md": r"#{1,4} .+", ".py": r"(def|class) \w+", ".ts": r"export .{0,80}", ".tsx": r"export .{0,80}", ".sql": r"create .{0,70}", ".css": r"(@|:root).{0,70}"}.get(suffix, r"\S.*")
+    return [f"{i}: {l[:100]}" for i, l in enumerate(text.splitlines(), 1) if re.match(pat, l, re.I)]
+
+
+def c_outline(a):
+    p = Path(a.file)
+    p = p if p.is_absolute() else ROOT / p
+    if not p.is_file():
+        die(f"no file {a.file}")
+    show(a, outline(p.read_text(errors="ignore"), p.suffix))
+
+
+def project_dir():
+    return Path.home() / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
+
+
+def c_doc(a):
+    paths = sorted((project_dir() / "memory").glob("*.md")) if a.name == "memory" else [ROOT / DOCS[a.name]]
+    if not a.term:
+        show(a, [p.name for p in paths] if a.name == "memory" else outline(paths[0].read_text(), ".md"))
+        return
+    rows = []
+    for p in paths:  # the matching line under its heading: this guide is long table rows, so a whole section would be most of the file
+        head = ""
+        for i, l in enumerate(p.read_text().splitlines(), 1):
+            head = l.strip("# ") if l.startswith("#") else head
+            if re.search(a.term, l, re.I):
+                rows.append({"file": p.name, "line": i, "under": head[:30], "text": l[:a.width]})
+    show(a, rows if a.json else [f"{r['file']}:{r['line']} [{r['under']}] {r['text']}" for r in rows] or [f"no match: {a.term}"])
+
+
+# --- accounts
+
+def c_clients(a):
+    show(a, [{"client": n, "campaigns": ",".join(sorted(p.stem for p in (ROOT / "clients" / n / "config" / "campaigns").glob("[!_]*.yaml")))} for n in client.names()])
+
+
+def c_treg(a):
+    who, bal = run(["treg", "whoami"], timeout=20)[1], run(["treg", "balance"], timeout=20)[1]
+    email, team, usd = re.search(r"email\s+(\S+)", who), re.search(r"team\s+(\S+)", who), re.search(r"\$([\d.]+)", bal)
+    show(a, {"email": email and email[1], "team": team and team[1], "usd": usd and usd[1]})
+
+
+def through(name, args):
+    script = ROOT / PASS[name]
+    sys.exit(subprocess.run([*(["bash"] if script.suffix == ".sh" else [sys.executable]), str(script), *args], cwd=ROOT).returncode)
+
+
+def parser():
+    ap = argparse.ArgumentParser(prog="agent-cli", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--test", action="store_true", help="self-check, no network")
+    sub = ap.add_subparsers(dest="sub")
+    base = argparse.ArgumentParser(add_help=False)
+    base.add_argument("--json", action="store_true", help="whole values as JSON")
+    data = argparse.ArgumentParser(add_help=False)
+    data.add_argument("--client", help="client name; else MUD_CLIENT, else the --campaign's owner")
+    camp = argparse.ArgumentParser(add_help=False)
+    camp.add_argument("--campaign", help="only this campaign")
+
+    def cmd(name, fn, text, *parents):
+        s = sub.add_parser(name, help=text, description=text, parents=[base, *parents])
+        s.set_defaults(fn=fn)
+        return s
+
+    cmd("check", c_check, "tsc, lint, all tests, stopping at the first failure. Exit code is real")
+    cmd("test", c_test, "vitest for the files matching each pattern").add_argument("pattern", nargs="*")
+    cmd("selftest", c_selftest, "every script's own self-test, no network")
+    cmd("rls", c_script, "row-level security check; changes nothing", data).set_defaults(script="check_rls.py")
+    cmd("config", c_script, "validate a client's config", data).set_defaults(script="check_config.py")
+    s = cmd("ship", c_ship, "check, then add these paths, commit, push. Only when the user asked to commit")
+    s.add_argument("-m", "--message", required=True)
+    s.add_argument("paths", nargs="+")
+    cmd("state", c_state, "branch, drift from main, open PRs, what is live").add_argument("--local", action="store_true", help="no network")
+    s = cmd("pr", c_pr, "a PR's state and mergeability, the current branch's by default; or open one")
+    s.add_argument("number", nargs="?", type=int)
+    s.add_argument("--create", metavar="TITLE", help="open a PR against main")
+    s.add_argument("--body-file")
+    cmd("deploy", c_deploy, "railway up with retries, then wait on that exact deployment. main deploys itself: this tests a branch").add_argument("--wait", type=int, default=600)
+    s = cmd("live", c_live, "HTTP status of live paths, redirects not followed")
+    s.add_argument("paths", nargs="*", default=["/login", "/health", "/robots.txt", "/"])
+    s.add_argument("--url", default=URL)
+    s = cmd("logs", c_logs, "recent Railway logs")
+    s.add_argument("--grep", help="regex, any case")
+    s.add_argument("--lines", type=int, default=40)
+    s = cmd("serve", c_serve, "local app with the run worker off; waits until it answers")
+    s.add_argument("--port", type=int, default=3100)
+    s.add_argument("--stop", action="store_true", help="stop the Next server on this port")
+
+    cmd("sql", c_sql, "one read query; a trailing ; is fine", data).add_argument("query")
+    cmd("apply", c_apply, "run SQL files on the client's database. Writes", data).add_argument("files", nargs="+")
+    cmd("seed", c_seed, "regenerate seed.sql from config and apply it. Writes", data).add_argument("--dry", action="store_true", help="generate only")
+    cmd("schema", c_schema, "a table's columns, so SQL is right the first time", data).add_argument("table", help="name, or schema.name")
+    cmd("tables", c_tables, "public tables and views", data)
+    cmd("counts", c_counts, "row counts of the main tables", data)
+    cmd("migrations", c_migrations, "migration files against the database: pending, and versions two files share", data)
+    cmd("policies", c_policies, "RLS policies", data).add_argument("table", nargs="?")
+    cmd("status", c_status, "pipeline counts by status", data, camp)
+    cmd("drafts", c_drafts, "QA warnings and engine suggestions", data, camp).add_argument("--list", action="store_true", help="the drafts themselves")
+    cmd("errors", c_errors, "latest app errors", data).add_argument("--limit", type=int, default=15)
+    cmd("runs", c_runs, "latest email runs", data, camp).add_argument("--limit", type=int, default=10)
+    s = cmd("cost", c_cost, "spend, splitting empty answers and stopped runs from the rest", data, camp)
+    s.add_argument("--by", choices=("endpoint", "provider", "stage", "campaign_id", "day"), default="endpoint")
+    s.add_argument("--limit", type=int, default=15)
+    cmd("board", c_board, "every campaign's results", data)
+    cmd("flags", c_flags, "open flags left from before Mud stopped taking them", data, camp)
+
+    s = cmd("find", c_find, "tracked files only, so it never touches key files or node_modules. Regex; paths are literal, so brackets are safe")
+    s.add_argument("pattern")
+    s.add_argument("paths", nargs="*")
+    s.add_argument("--limit", type=int, default=40)
+    s = cmd("callers", c_callers, "whole-word uses of a symbol outside tests")
+    s.add_argument("symbol")
+    s.add_argument("--limit", type=int, default=30)
+    cmd("routes", c_routes, "every URL and its file").add_argument("filter", nargs="?")
+    cmd("outline", c_outline, "a file's headings or exports with line numbers, instead of reading it").add_argument("file")
+    s = cmd("doc", c_doc, "search the design guide, repo rules or memory; no term gives the outline")
+    s.add_argument("name", choices=[*DOCS, "memory"])
+    s.add_argument("term", nargs="?", help="regex, any case")
+    s.add_argument("--width", type=int, default=240)
+
+    cmd("clients", c_clients, "clients and their campaigns")
+    cmd("treg", c_treg, "the Treg login the engine will spend, and its balance. Run before any paid run")
+    for name, script in PASS.items():
+        cmd(name, None, f"{script}: every argument goes straight through").add_argument("args", nargs="*")
+    return ap
+
+
+def test():
+    ap = parser()
+    subs = ap._subparsers._group_actions[0].choices
+    assert all(s.description and any(x.dest == "json" for x in s._actions) for s in subs.values())
+    assert route("(app)/c/[campaign]/companies/page.tsx") == "/c/[campaign]/companies" and route("page.tsx") == "/"
+    assert pending(["1_a.sql", "2_b.sql", "2_c.sql", "3_d.sql"], {"1", "2"}) == (["3_d.sql"], ["2"])
+    assert outline("# T\ntext\n## U\n", ".md") == ["1: # T", "3: ## U"] and outline("def a():\n  x\nclass B:\n", ".py") == ["1: def a():", "3: class B:"]
+    assert cell(None) == "-" and cell("a\nb") == "a b" and len(cell("x" * 99)) == 70
+    a = ap.parse_args(["drafts", "--campaign", "acme", "--json"])
+    assert a.fn is c_drafts and a.json and only(a) == "where campaign_id = 'acme'"
+    assert not any(SLUG.fullmatch(s) or TABLE.fullmatch(s) for s in ("x'; drop table y; --", "A B", ""))
+    print("agent-cli self-test ok")
+
+
+def main():
+    argv = sys.argv[1:]
+    if argv[:1] and argv[0] in PASS and argv[1:] not in (["-h"], ["--help"]):  # before argparse, which rejects a script's own flags
+        through(argv[0], argv[1:])
+    ap = parser()
+    a = ap.parse_args()
+    if a.test:
+        return test()
+    if not a.sub:
+        return print("\n".join(sorted(ap._subparsers._group_actions[0].choices)))
+    try:
+        a.fn(a)
+    except BrokenPipeError:
+        pass
+
+
+if __name__ == "__main__":
+    main()

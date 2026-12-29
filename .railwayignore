@@ -1,0 +1,10 @@
+# Never upload keys, client files, lead data or local build output to Railway (railway up)
+**/.env
+**/.env.*
+!.env.example
+clients/
+exports/
+supabase/imports/
+supabase/.temp/
+**/node_modules/
+**/.next/

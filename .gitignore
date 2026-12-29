@@ -1,0 +1,19 @@
+# Secrets: keys live in .env only
+.env
+.env.*
+!.env.example
+
+# Each client is its own private repo, cloned into clients/<name>/. This repo holds no client.
+clients/*
+!clients/README.md
+
+# Lead data, snapshots, contacts, drafts and review pages (personal data, rebuilt from Supabase)
+exports/
+supabase/imports/**/*.sql
+
+# Local tool state
+supabase/.temp/
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,144 @@
+# Acme pain library: test data for an invented product (on-call scheduling and incident alerts).
+# The code tests read this file; no client uses it. The format is the one every client's pain_library.yaml follows.
+#
+# weight:   strong = 2 points, weak = 1 point
+# active:   false = the signal is off: never recorded, 0 points
+# method:   web (page fetch), provider_data (a paid structured endpoint), snapshot_diff (against an older snapshot)
+
+version: 1
+product: Acme # shown in the app
+community_query: on-call OR outage OR pager
+
+scoring:
+  strong: 2
+  weak: 1
+  tier_a_min: 4
+  tier_b_min: 2
+
+sources:
+  - {id: pricing_page, description: Public pricing pages, method: web}
+  - {id: docs, description: Help center and API docs, method: web}
+  - {id: changelog, description: Release notes and engineering blog, method: web}
+  - {id: job_posts, description: Open roles, method: provider_data}
+  - {id: github_stack, description: Public repos and tech stack, method: provider_data}
+  - {id: reviews_community, description: Forums and review sites, method: provider_data}
+  - {id: page_history, description: Older captures of a page, method: snapshot_diff}
+
+pains:
+  - id: 1
+    slug: alert_noise
+    name: Alert noise
+    definition: Every monitor pages the whole team, so real incidents hide among false alarms.
+    severity: 3
+    lead_personas: [ENGINEERING]
+    secondary_personas: [OPERATIONS]
+    angle: Pages that wake everyone and help no one
+    mechanism: Alerts for one fault are grouped into one page, sent to the person on call.
+    product_objects: [alert group, rota]
+    signals:
+      - {id: p1_s1, signal: "Postmortem that names alert fatigue", source: changelog, method: web, weight: strong}
+      - {id: p1_s2, signal: "Three or more monitoring tools in the stack", source: github_stack, method: provider_data, weight: strong}
+      - {id: p1_s3, signal: "Job post that lists a heavy pager load", source: job_posts, method: provider_data, weight: strong}
+      - {id: p1_s4, signal: "Engineers complaining in public about night pages", source: reviews_community, method: provider_data, weight: weak}
+      - {id: p1_s5, signal: "Docs that tell staff to mute a channel", source: docs, method: web, weight: weak}
+    proof: [northwind_quiet_nights, initech_one_page]
+
+  - id: 2
+    slug: silent_outages
+    name: Silent outages
+    definition: Customers learn about an outage from each other because nobody posts an update.
+    severity: 3
+    lead_personas: [PRODUCT, FOUNDER_CEO]
+    secondary_personas: [OPERATIONS]
+    angle: Customers who find the outage first
+    mechanism: Opening an incident posts to the status page, and each update goes to every subscriber.
+    product_objects: [status page, incident]
+    signals:
+      # p2_s1 weak and p2_s3 off: Pat 2026-10-08. Most companies match both, so they say little.
+      - {id: p2_s1, signal: "No link to a status page in the footer", source: docs, method: web, weight: weak}
+      - {id: p2_s2, signal: "Forum thread asking whether the service is down", source: reviews_community, method: provider_data, weight: strong}
+      - {id: p2_s3, signal: "Uptime promised without a number", source: pricing_page, method: web, weight: weak, active: false}
+      - {id: p2_s4, signal: "Status page with no entry in the last year", source: docs, method: web, weight: strong}
+    proof: [umbrella_status_updates]
+
+  - id: 3
+    slug: runbook_drift
+    name: Runbook drift
+    definition: The steps for fixing a fault sit in old wiki pages, so each incident starts from memory.
+    severity: 2
+    lead_personas: [ENGINEERING, OPERATIONS]
+    secondary_personas: []
+    angle: Runbooks nobody opens at 3 a.m.
+    mechanism: The runbook is attached to the alert, so the person paged opens both together.
+    product_objects: [runbook, alert group]
+    signals:
+      - {id: p3_s1, signal: "Reliability hire asked to document procedures", source: job_posts, method: provider_data, weight: strong}
+      - {id: p3_s2, signal: "Same fault in two public incident reports", source: changelog, method: web, weight: strong}
+      - {id: p3_s3, signal: "Runbook folder untouched for a year", source: github_stack, method: provider_data, weight: weak}
+    proof: [initech_one_page]
+
+  - id: 4
+    slug: handover_gaps
+    name: Handover gaps
+    definition: Shifts change by chat message, so an open incident can be left without an owner.
+    severity: 2
+    lead_personas: [OPERATIONS]
+    secondary_personas: [ENGINEERING]
+    angle: Incidents that fall between two shifts
+    mechanism: The rota hands every open incident to the next person, who must accept it.
+    product_objects: [rota, incident]
+    signals:
+      - {id: p4_s1, signal: "Support team in three or more time zones", source: job_posts, method: provider_data, weight: strong}
+      - {id: p4_s2, signal: "Rota kept in a public spreadsheet or repo", source: github_stack, method: provider_data, weight: strong}
+      - {id: p4_s3, signal: "Round-the-clock support newly offered", source: page_history, method: snapshot_diff, weight: strong}
+    proof: [umbrella_status_updates]
+
+  - id: 5
+    slug: reports_by_hand
+    name: Reports by hand
+    definition: Large customers ask for an incident report, and somebody rebuilds the timeline from chat logs.
+    severity: 2
+    lead_personas: [PRODUCT, REVENUE_GTM]
+    secondary_personas: [FOUNDER_CEO]
+    angle: Timelines rebuilt from chat logs
+    mechanism: The incident records its own timeline, and the report is written from it.
+    product_objects: [incident, report]
+    signals:
+      - {id: p5_s1, signal: "Service agreement that promises a report within days", source: docs, method: web, weight: strong}
+      - {id: p5_s2, signal: "Uptime agreement sold on the top plan", source: pricing_page, method: web, weight: strong, requires: [p5_s1]}
+      - {id: p5_s3, signal: "Customer asking in public for a root cause", source: reviews_community, method: provider_data, weight: weak}
+    proof: [northwind_quiet_nights]
+
+  - id: 6
+    slug: first_rota
+    name: First rota
+    definition: The founders still answer every page, and the first on-call rota is about to start.
+    severity: 1
+    lead_personas: [FOUNDER_CEO]
+    secondary_personas: [ENGINEERING]
+    angle: Founders who are still the pager
+    mechanism: A two-person rota with a backup, set up in the app the same day.
+    product_objects: [rota]
+    signals:
+      - {id: p6_s1, signal: "First reliability or support role open", source: job_posts, method: provider_data, weight: strong}
+      - {id: p6_s2, signal: "Founder posting incident updates in person", source: reviews_community, method: provider_data, weight: weak}
+    proof: []
+
+# Never picks the pain. Changes how the winning pain is framed.
+context_modifiers:
+  - id: switching
+    name: Leaving another pager tool
+    detect: Another on-call tool in the stack or the docs
+    sources: [github_stack]
+    effect: Keep the winning pain and never criticize the other tool.
+
+# Never picks the pain. Raises priority.
+timing_signals:
+  - {id: t_funding, source: funding, signal: "Raised money this quarter", method: provider_data, points: 3}
+  - {id: t_outage, source: changelog, signal: "Public outage this month", method: web, points: 2}
+  - {id: t_growth, source: headcount, signal: "Team grew by a third this year", method: provider_data, points: 1}
+
+# A Tier C email offers three of these.
+fork_options:
+  small_team: [6, 1, 2]
+  many_shifts: [4, 3, 1]

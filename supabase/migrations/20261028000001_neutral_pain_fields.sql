@@ -1,0 +1,1 @@
+-- Kept so the version history matches databases that took this step. New databases start with the neutral column names.

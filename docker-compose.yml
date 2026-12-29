@@ -1,0 +1,12 @@
+# One client per run:  MUD_CLIENT=<client> docker compose up -d --build
+# The image holds no client data. Settings come from clients/<client>/.env.app (written by scripts/setup_client.py).
+services:
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    image: mud
+    env_file: clients/${MUD_CLIENT:?set MUD_CLIENT to a client folder name}/.env.app
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    restart: unless-stopped

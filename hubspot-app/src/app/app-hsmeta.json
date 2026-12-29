@@ -1,0 +1,35 @@
+{
+  "uid": "mud_gtm",
+  "type": "app",
+  "config": {
+    "name": "Mud",
+    "description": "Pushes companies and people from Mud, the outbound review app, into this HubSpot account.",
+    "logo": "/app/app-logo.png",
+    "distribution": "private",
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": [
+        "https://mud.example.com/integrations/hubspot/callback",
+        "http://localhost:3000/integrations/hubspot/callback"
+      ],
+      "requiredScopes": [
+        "oauth",
+        "crm.objects.contacts.read",
+        "crm.objects.contacts.write",
+        "crm.objects.companies.read",
+        "crm.objects.companies.write",
+        "crm.schemas.contacts.read",
+        "crm.schemas.contacts.write",
+        "crm.schemas.companies.read",
+        "crm.schemas.companies.write"
+      ],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": {
+      "fetch": [],
+      "iframe": [],
+      "img": []
+    }
+  }
+}

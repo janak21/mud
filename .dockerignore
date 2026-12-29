@@ -1,0 +1,11 @@
+**/.env
+**/.env.*
+!.env.example
+**/node_modules
+app/.next
+exports
+supabase/.temp
+supabase/imports
+.git
+**/__pycache__
+.DS_Store

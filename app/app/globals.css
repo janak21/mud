@@ -1,0 +1,274 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* The state variants components/ui uses, written for both Radix ("open") and boolean data attributes. */
+@custom-variant data-open {
+  &:where([data-state="open"]), &:where([data-open]:not([data-open="false"])) { @slot; }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])) { @slot; }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]), &:where([data-disabled]:not([data-disabled="false"])) { @slot; }
+}
+
+/* Theme: <html data-theme="light|dark"> when the person picked one (a cookie), else the OS decides. */
+@custom-variant dark {
+  &:where([data-theme=dark], [data-theme=dark] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:where(:not([data-theme=light], [data-theme=light] *)) { @slot; } }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-5: var(--surface-5);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-selected: var(--selected);
+  --color-hairline: var(--hairline);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-faint: var(--faint);
+  --shadow-1: var(--sh-1);
+  --shadow-2: var(--sh-2);
+  --shadow-3: var(--sh-3);
+  --shadow-5: var(--sh-5);
+  --shadow-7: var(--sh-7);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+  --ease-spring: var(--spring);
+  --ease-spring-bounce: var(--spring-bounce);
+}
+
+/* Fluid's type roles on Tailwind's names: caption 12/16, body 13/20, subtitle 14/20, title 16/22, display 22/28, before the
+   app's 110% on <html>. In rem, so that one number scales type and spacing together. */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.375rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.75rem;
+}
+
+/*
+  Three surfaces: the page, a recessed tray that holds a table's controls, and the panel set into it. Neutrals lean a little
+  warm toward Mud's clay; terracotta itself stays in the logo. Borders are mixed from the text colour. One accent only: ink.
+  Colour means state (green, amber, red), never decoration. Every colour is written once as light-dark().
+*/
+:root {
+  color-scheme: light dark;
+  &[data-theme=light] { color-scheme: light; }
+  &[data-theme=dark] { color-scheme: dark; }
+
+  --surface-1: light-dark(#F5F4F2, #141210); /* the page */
+  --surface-2: light-dark(#ECEAE6, #100E0D); /* the tray */
+  --surface-3: light-dark(#FFFEFD, #1C1917); /* panels, the grid */
+  --surface-5: light-dark(#FFFFFF, #26221F); /* popovers */
+  --auth-ground: #22150E; /* the sign-in scene's cocoa, the colour its art is painted on, in both themes */
+
+  --background: var(--surface-1);
+  --foreground: light-dark(#211A16, #EFEAE5);
+  --card: var(--surface-3);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-5);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#2B1D14, #EFEAE5);
+  --primary-foreground: light-dark(#FFFEFD, #1C1917);
+  --secondary: light-dark(rgb(33 26 22 / 0.05), rgb(239 234 229 / 0.08));
+  --secondary-foreground: var(--foreground);
+  --muted: light-dark(#EFEDEA, #231F1C);
+  --muted-foreground: light-dark(#6F645C, #A89E95);
+  --faint: light-dark(#726860, #968C82); /* 4.5:1 on every surface, the tray and a selected row included */
+  --accent: light-dark(rgb(33 26 22 / 0.05), rgb(239 234 229 / 0.07));
+  --accent-foreground: var(--foreground);
+  --hover: light-dark(rgb(33 26 22 / 0.04), rgb(239 234 229 / 0.05));
+  --active: light-dark(rgb(33 26 22 / 0.07), rgb(239 234 229 / 0.09));
+  --selected: light-dark(#EFEAE4, #2A2521); /* the open row, the current nav item */
+
+  --border: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --hairline: color-mix(in oklab, var(--foreground) 6%, transparent); /* inside the grid: lines that stay out of the way */
+  --input: color-mix(in oklab, var(--foreground) 14%, transparent);
+  --ring: light-dark(#7A5C45, #C9AE96);
+
+  --destructive: light-dark(#C5301F, #F28B82);
+  --success: light-dark(#1E7A4C, #81C995);
+  --warning: light-dark(#9A5B00, #FDD663);
+  --info: light-dark(#1F5FBF, #8AB4F8);
+
+  /* Tags (badges, tiers, statuses): a soft fill, an inset line one step darker, and deep ink of the same hue. The hue says
+     what the thing is: green ready or good, blue sent or edited, amber waiting, red failed, violet at work in the pipeline
+     or a strong signal, teal a campaign, orange risky, grey stopped or off. */
+  --tag-green: light-dark(#E3F1E6, #1D3226);  --tag-green-line: light-dark(#CCE4D2, #29463A);  --tag-green-ink: light-dark(#1E6548, #93DDA9);
+  --tag-blue: light-dark(#E4ECF9, #1C2B44);   --tag-blue-line: light-dark(#CCDBF4, #2A3D5C);   --tag-blue-ink: light-dark(#1F477A, #9EC1FA);
+  --tag-amber: light-dark(#FBF0DF, #3A2E18);  --tag-amber-line: light-dark(#F4DFBD, #4C3D22);  --tag-amber-ink: light-dark(#7A5414, #F2CF7A);
+  --tag-red: light-dark(#FCE6E3, #41201D);    --tag-red-line: light-dark(#F7D0CB, #57302C);    --tag-red-ink: light-dark(#822F2D, #F5A39B);
+  --tag-violet: light-dark(#ECE8F8, #2A2342); --tag-violet-line: light-dark(#DCD5F2, #3A3158); --tag-violet-ink: light-dark(#4A3A8C, #C3B0F5);
+  --tag-teal: light-dark(#DFF1F0, #183A3B);   --tag-teal-line: light-dark(#C6E5E3, #245052);   --tag-teal-ink: light-dark(#0D5A5F, #8FD8DA);
+  --tag-orange: light-dark(#FCE9DB, #452A17); --tag-orange-line: light-dark(#F7D6BE, #5C3A22); --tag-orange-ink: light-dark(#8A3F0F, #F5B585);
+  --tag-grey: light-dark(#EEECE9, #2A2622);   --tag-grey-line: light-dark(#E0DDD9, #3A352F);   --tag-grey-ink: light-dark(#57504A, #BAB2A9);
+
+  /* Charts only (the Cost page): categorical series, each validated for colour-blind separation in light and dark
+     (dataviz validator). A series keeps its slot whatever the filter shows; red stays for failed spend (--destructive). */
+  --viz-1: light-dark(#2A78D6, #3987E5); --viz-2: light-dark(#EB6834, #D95926); --viz-3: light-dark(#1BAF7A, #199E70);
+  --viz-4: light-dark(#EDA100, #C98500); --viz-5: light-dark(#E87BA4, #D55181); --viz-6: light-dark(#008300, #008300);
+  --viz-7: light-dark(#6250D6, #9085E9); --viz-grey: light-dark(#A3A39C, #6B6B66);
+  /* Analytics: Mud's own ink at three depths, deepest first (in dark it flips, so the ink is the lightest). */
+  --viz-cocoa: light-dark(#3A2F28, #E6DED6); --viz-taupe: light-dark(#8C7D70, #A89B8E); --viz-stone: light-dark(#BFB2A5, #75695E);
+
+  /* Stacked drops with halving offsets (Fluid's light ladder). Dark adds an inset top highlight instead of a hairline. */
+  --sh-c: rgb(33 26 22 / 0.06);
+  --sh-1: 0 0 0 1px var(--sh-c);
+  --sh-2: 0 0 0 1px var(--sh-c), 0 1px 1px -0.5px var(--sh-c);
+  --sh-3: 0 0 0 1px var(--sh-c), 0 1px 1px -0.5px var(--sh-c), 0 3px 3px -1.5px var(--sh-c);
+  --sh-5: 0 0 0 1px var(--sh-c), 0 1px 1px -0.5px var(--sh-c), 0 3px 3px -1.5px var(--sh-c), 0 6px 6px -3px var(--sh-c), 0 12px 12px -6px var(--sh-c);
+  --sh-7: 0 0 0 1px var(--sh-c), 0 1px 1px -0.5px var(--sh-c), 0 3px 3px -1.5px var(--sh-c), 0 6px 6px -3px var(--sh-c), 0 12px 12px -6px var(--sh-c), 0 24px 24px -12px var(--sh-c), 0 48px 48px -24px var(--sh-c);
+
+  /* Motion tiers: the bigger the thing that moves, the slower. Exits are one tier quicker than entrances. */
+  --spring: linear(0, 0.057, 0.18, 0.321, 0.455, 0.573, 0.671, 0.75, 0.812, 0.86, 0.896, 0.924, 0.944, 0.96, 0.971, 0.979, 0.985, 0.989, 0.992, 0.994, 0.996, 0.997, 0.998, 0.999, 1);
+  --spring-bounce: linear(0, 0.033, 0.113, 0.216, 0.328, 0.437, 0.538, 0.629, 0.707, 0.773, 0.827, 0.87, 0.905, 0.932, 0.953, 0.968, 0.98, 0.988, 0.994, 0.998, 1, 1.002, 1.003, 1.003, 1.003, 1.003, 1.003, 1.002, 1);
+  --fast: 80ms;
+  --fast-exit: 60ms;
+  --moderate: 160ms;
+  --moderate-exit: 120ms;
+  --slow: 240ms;
+  --slow-exit: 160ms;
+}
+
+/* Shadows can't use light-dark(), so they switch with the dark variant. */
+:root {
+  @variant dark {
+    --sh-c: rgb(0 0 0 / 0.28);
+    --sh-1: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+    --sh-2: inset 0 1px 0 0 rgb(255 255 255 / 0.03), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 1px 1px -0.5px var(--sh-c);
+    --sh-3: inset 0 1px 0 0 rgb(255 255 255 / 0.04), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.2), 0 3px 3px -1.5px var(--sh-c);
+    --sh-5: inset 0 1px 0 0 rgb(255 255 255 / 0.05), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 0 0 1px rgb(0 0 0 / 0.3), 0 6px 6px -3px var(--sh-c), 0 12px 12px -6px var(--sh-c);
+    --sh-7: inset 0 1px 0 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 0 0 1px rgb(0 0 0 / 0.4), 0 12px 12px -6px var(--sh-c), 0 24px 24px -12px var(--sh-c), 0 48px 48px -24px var(--sh-c);
+  }
+}
+
+/* The side panel docks: while it is open (panel-sheet.tsx) the page keeps clear of it, so the table narrows and stays
+   readable beside it. Below this width there is no room for both, and the panel covers the table instead. */
+@media (min-width: 1298px) {
+  main { transition: padding-right var(--slow) var(--spring); }
+  :root[data-panel] main { padding-right: 30.5rem; }
+  :root[data-panel] .selection-bar { right: 30.5rem; } /* stays centred on the table */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fast: 0ms; --fast-exit: 0ms; --moderate: 0ms; --moderate-exit: 0ms; --slow: 0ms; --slow-exit: 0ms; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans;
+    font-size: 110%; /* the app's scale: what the browser's 110% zoom shows, at 100%. The grid's numbers follow SCALE in data-table.tsx */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 0.8125rem; /* Fluid's body role: 13/20 before the scale */
+    line-height: 1.25rem;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: color-mix(in oklab, var(--ring) 28%, transparent); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+}
+
+@layer utilities {
+  /* Numbers that change or line up in columns. */
+  .num { font-variant-numeric: tabular-nums; }
+  /* A label that turns heavier when selected keeps its width: a hidden copy at the heavy weight reserves the space. */
+  .weight-stable { display: inline-grid; }
+  .weight-stable::after { content: attr(data-label); font-weight: 600; visibility: hidden; height: 0; overflow: hidden; }
+  .weight-stable > * , .weight-stable::after { grid-area: 1 / 1; }
+}
+
+/* ── AG Grid: the table reads the same tokens, so it follows the theme and the rest of the app. ── */
+.ag-theme-gtm .ag-header-cell-text { font-weight: 500; }
+.ag-theme-gtm .ag-row.row-open { background-color: var(--selected); }
+.ag-theme-gtm .ag-cell { display: flex; align-items: center; line-height: 1.25rem; } /* the grid sets line-height to the row height */
+.ag-theme-gtm .ag-cell-wrapper { width: 100%; }
+.ag-tooltip.ag-tooltip { white-space: pre-line; } /* a quote scraped from a table keeps its lines */
+.ag-theme-gtm .cell-fill > * { min-width: 0; flex: 1; } /* a rendered cell that truncates its own text */
+/* The first column is the row number; its checkbox takes the number's place on hover, on focus, when the row is ticked,
+   and on every row once any row is ticked, so ticking more is one click each. */
+.ag-theme-gtm .cell-select .ag-cell-wrapper { display: grid; place-items: center; }
+.ag-theme-gtm .cell-select .ag-cell-wrapper > * { grid-area: 1 / 1; margin: 0; }
+.ag-theme-gtm .cell-select .row-num { font-size: 0.75rem; color: var(--faint); }
+.ag-theme-gtm .ag-cell.cell-select .ag-selection-checkbox { opacity: 0; }
+.ag-theme-gtm :is(.ag-row-hover, .ag-row-selected) .cell-select .ag-selection-checkbox,
+.ag-theme-gtm .ag-cell-focus.cell-select .ag-selection-checkbox,
+.ag-theme-gtm.has-selection .cell-select .ag-selection-checkbox { opacity: 1; }
+.ag-theme-gtm :is(.ag-row-hover, .ag-row-selected) .cell-select .row-num,
+.ag-theme-gtm .ag-cell-focus.cell-select .row-num,
+.ag-theme-gtm.has-selection .cell-select .row-num { visibility: hidden; }
+/* The selection bar is ink on the page (near-black in light, near-white in dark), the one inverted surface in the app,
+   so it stands out from the table in both themes. Its buttons invert with it. */
+.selection-bar { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--sh-7); }
+.selection-bar [data-variant=ghost] { color: color-mix(in oklab, var(--primary-foreground) 72%, transparent); }
+.selection-bar [data-variant=ghost]:hover, .selection-bar [data-variant=ghost][aria-expanded=true] {
+  background: color-mix(in oklab, var(--primary-foreground) 14%, transparent); color: var(--primary-foreground);
+}
+.selection-bar [data-variant=default] { background: var(--primary-foreground); color: var(--primary); }
+.selection-bar .text-destructive, .selection-bar [data-variant=destructive] { color: light-dark(#FF9C92, #C0261A); }
+.selection-bar [data-variant=destructive] { background: color-mix(in oklab, currentColor 18%, transparent); }
+/* A header click picks its column (data-table.tsx); picked columns are tinted top to bottom. */
+.ag-theme-gtm { --col-picked: var(--selected); }
+.ag-theme-gtm .ag-header-cell:not(.cell-select) { cursor: pointer; }
+/* The header's select-all box sits on the same centre line as the numbers and boxes below it. */
+.ag-theme-gtm .ag-header-cell.cell-select { justify-content: center; }
+.ag-theme-gtm .ag-header-cell.cell-select .ag-header-select-all { margin: 0; }
+.ag-theme-gtm .ag-header-cell.cell-select .ag-header-cell-comp-wrapper { display: none; }
+/* The name cell opens the side panel: it reads as a link. A dropdown cell shows its arrow on hover. */
+.ag-theme-gtm .cell-open { cursor: pointer; }
+.ag-theme-gtm .cell-open:hover .ag-cell-value { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 4px; }
+.ag-theme-gtm .cell-dropdown { cursor: default; }
+.ag-theme-gtm .cell-dropdown::after {
+  content: ""; margin-left: auto; flex: none; width: 8px; height: 8px; opacity: 0; transition: opacity var(--fast) var(--spring);
+  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: translateY(-2px) rotate(45deg);
+}
+.ag-theme-gtm .ag-row-hover .cell-dropdown::after, .ag-theme-gtm .cell-dropdown.ag-cell-focus::after { opacity: 1; }
+.ag-theme-gtm .ag-header-cell-filter-button,
+.ag-theme-gtm .ag-header-cell-menu-button { opacity: 0; transition: opacity var(--fast) var(--spring); }
+.ag-theme-gtm .ag-header-cell:hover .ag-header-cell-filter-button,
+.ag-theme-gtm .ag-header-cell:hover .ag-header-cell-menu-button,
+.ag-theme-gtm .ag-header-cell-filter-button.ag-filter-active,
+.ag-theme-gtm .ag-header-cell-filtered .ag-header-cell-filter-button { opacity: 1; }

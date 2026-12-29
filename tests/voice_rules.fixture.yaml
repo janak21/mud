@@ -1,0 +1,41 @@
+# Voice rules for the code tests (tests/qa_cases.json expects these errors). Every name here is invented.
+# A client's own voice_rules.yaml can change freely; edit this file only when the QA code changes.
+# Matching ignores case unless noted.
+
+version: 1
+
+banned_characters:
+  - "\u2014"   # em dash
+  - "\u2013"   # en dash
+  - "!"
+
+banned_words: [amazing, love, robust, seamless]
+
+banned_phrases:
+  - "we helped"      # the customer is always the subject
+  - "game changer"
+  - "touching base"
+
+banned_customers: [Soylent, Hooli]
+
+# Case-sensitive patterns that must not appear
+banned_patterns:
+  - pattern: '\bUmbra\b(?!\.io)|\bUMBRA\b'
+    reason: "Write Umbra.io exactly"
+  - pattern: '(?<!Mount )\bZenith\b'
+    reason: "Write Mount Zenith in copy"
+
+structure:
+  one_sentence_per_line: true
+  no_greeting_line: true
+  email_1_openers: ["I saw", "I noticed"]
+  email_case: sentence
+  linkedin_case: lower
+  linkedin_keep_case: [Umbra.io]
+  output_body_only: true
+  max_questions_per_email: 1
+
+# Used when a campaign sets no cap for a step
+default_word_caps:
+  email: 120
+  linkedin_dm: 60

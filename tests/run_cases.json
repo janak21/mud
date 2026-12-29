@@ -1,0 +1,15 @@
+{
+  "recipe_hash": [
+    {"name": "no model", "step": {"step": 1, "structure": "Observed fact > pain line", "word_cap": 90}, "expect": "436bf96b799a1c21d4c63575e8bb7bc9"},
+    {"name": "with model", "step": {"step": 1, "structure": "Observed fact > pain line", "word_cap": 90, "model": "anthropic/claude-haiku-5.5"}, "expect": "3d305f5a6c5b1cb74c65bccea525cc06"},
+    {"name": "no cap", "step": {"step": 2, "structure": "One question", "word_cap": null}, "expect": "f3734f1b4ef3f398c139f98f9d5f2617"}
+  ],
+  "draft_write": [
+    {"name": "no draft yet", "existing": null, "subject": "S", "body": "B", "proof_id": "p", "expect": "insert"},
+    {"name": "same text", "existing": {"subject": "S", "body": "B", "proof_id": "p", "human_edited": false}, "subject": "S", "body": "B", "proof_id": "p", "expect": "same"},
+    {"name": "untouched, new text", "existing": {"subject": "S", "body": "B", "proof_id": "p", "human_edited": false}, "subject": "S", "body": "B2", "proof_id": "p", "expect": "update"},
+    {"name": "proof only changed", "existing": {"subject": "S", "body": "B", "proof_id": "p", "human_edited": false}, "subject": "S", "body": "B", "proof_id": "q", "expect": "update"},
+    {"name": "edited by a person", "existing": {"subject": "S", "body": "B", "proof_id": "p", "human_edited": true}, "subject": "S", "body": "B2", "proof_id": "p", "expect": "suggest"},
+    {"name": "edited, same text", "existing": {"subject": "S", "body": "B", "proof_id": "p", "human_edited": true}, "subject": "S", "body": "B", "proof_id": "p", "expect": "same"}
+  ]
+}
