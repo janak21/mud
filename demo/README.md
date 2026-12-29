@@ -11,4 +11,6 @@ docker build -f demo/Dockerfile -t mud-demo . && docker run --rm -p 3000:3000 mu
 - **It never gets old.** At each start, and once a day, every date moves so that the sample campaign ran today (`dates.sql`).
 - **Only the app is reachable.** Postgres listens on a socket and PostgREST on localhost.
 
+It keeps nothing between starts and needs one port (`PORT`, 3000 if not set), so any host that runs a container will do. On Vercel, `vercel.json` in the repo root points at this folder; set `PORT` to `3000` in the project's settings.
+
 `start.mjs` starts the three processes and stops them all when one ends, so the host can restart the container.
