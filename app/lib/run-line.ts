@@ -10,10 +10,10 @@ export const runTime = (iso: string, timeZone?: string) =>
 const OUTCOME: Record<string, string> = { replaced: "written", suggested: "sent as a suggestion", unchanged: "no change" };
 
 export function runLine(run: RunLineInput, timeZone?: string): string {
-  if (!run) return "Written by Claude Code";
+  if (!run) return "Written by Mud";
   const open = run.status === "queued" || run.status === "running";
   const result = run.status === "failed" ? `failed: ${(run.error ?? "no reason given").slice(0, 120)}`
     : run.status === "cancelled" ? "cancelled" : open ? "running" : OUTCOME[run.outcome ?? ""] ?? "done";
   return ["Last run: " + run.model.replace(/^[^/]*\//, ""), run.at ? runTime(run.at, timeZone) : null, open ? null : `$${run.costUsd.toFixed(3)}`, result]
-    .filter(Boolean).join(" · ");
+    .filter(Boolean).join("\n");
 }

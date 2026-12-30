@@ -11,7 +11,7 @@ const SOURCE: Record<string, { text: string; title: string }> = {
   server: { text: "Page", title: "A page failed to load on the server" },
   action: { text: "Save or action", title: "A save, run start or other button failed on the server" },
   route: { text: "Data request", title: "A request the page makes in the background failed (run progress, a side panel)" },
-  worker: { text: "Run worker", title: "The background worker that writes emails could not claim, record or log an item" },
+  worker: { text: "Email run", title: "The background worker that writes emails could not claim, record or log an item" },
   browser: { text: "Browser", title: "Something broke in the person's browser" },
 };
 

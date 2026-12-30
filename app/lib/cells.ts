@@ -74,7 +74,7 @@ export async function editCompanyCell(store: CellStore, actor: AppUser,
   }
   // pain: the cell shows the name; Tier C's fork email asserts none
   if (value === FORK) {
-    if (dx.tier !== "C") return { error: "Tier A and B need a pain. Set the tier to C first for a fork email." };
+    if (dx.tier !== "C") return { error: "Tier A and B need a pain. Set the tier to C first." };
     return store.updateDiagnosis(campaign, companyId, { pain_id: null });
   }
   const pain = (await store.pains()).find((p) => p.name === value);
@@ -88,7 +88,7 @@ export async function editContactCell(store: CellStore, _actor: AppUser,
   if (!CONTACT_FIELDS.includes(field as ContactField)) return { error: "This column cannot be edited." };
   if (!contactIds.length) return { error: "No contact to change." };
   const found = await store.contacts(contactIds);
-  if (found.length !== new Set(contactIds).size || found.some((k) => k.removed_at)) return { error: "This contact is not in the review any more." };
+  if (found.length !== new Set(contactIds).size || found.some((k) => k.removed_at)) return { error: "This contact was removed." };
 
   const save = (patch: Parameters<CellStore["updateContacts"]>[1]) => store.updateContacts(contactIds, patch);
   if (field === "title") { const v = text(value, 200, "title"); return "error" in v ? v : save({ title: v.value }); }

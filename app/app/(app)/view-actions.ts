@@ -15,7 +15,7 @@ async function reported<T>(f: () => Promise<T>): Promise<T | { error: string }> 
   try { return await f(); } catch (e) {
     unstable_rethrow(e);
     await reportError({ source: "action", message: errorText(e), detail: stackOf(e), path: "view actions" });
-    return { error: `The server failed: ${errorText(e)}` };
+    return { error: "Something went wrong. See Errors." };
   }
 }
 

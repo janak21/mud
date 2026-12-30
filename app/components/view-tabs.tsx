@@ -35,7 +35,7 @@ export function ViewTabs({ views, active, onPick, onSave, onUpdate, onDelete }: 
                   <DownIcon className="size-3.5" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-56">
-                  <DropdownMenuItem onSelect={() => onUpdate(v)}><CheckIcon />Update to what&apos;s shown</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onUpdate(v)}><CheckIcon />Update view</DropdownMenuItem>
                   <DropdownMenuItem onSelect={() => onDelete(v)} className="text-destructive focus:text-destructive"><CloseIcon />Delete view</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -45,12 +45,12 @@ export function ViewTabs({ views, active, onPick, onSave, onUpdate, onDelete }: 
       })}
       {naming ? (
         <form onSubmit={submit} className="shrink-0">
-          <input autoFocus value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="Name this view" aria-label="Name this view"
+          <input autoFocus value={name} maxLength={40} onChange={(e) => setName(e.target.value)} placeholder="View name" aria-label="View name"
                  onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); stop(); } }} onBlur={() => { if (!name.trim()) stop(); }}
                  className="h-7 w-40 rounded-md bg-surface-3 px-2.5 text-sm shadow-1 outline-none placeholder:text-muted-foreground" />
         </form>
       ) : (
-        <button type="button" onClick={() => setNaming(true)} aria-label="Save what's shown as a view" title="Save what's shown as a view"
+        <button type="button" onClick={() => setNaming(true)} aria-label="Save view" title="Save view"
                 className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-(--fast) hover:bg-hover hover:text-foreground">
           <AddIcon className="size-3.5" />
         </button>

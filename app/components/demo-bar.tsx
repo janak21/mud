@@ -8,8 +8,8 @@ const LINK = "shrink-0 underline underline-offset-2 transition-colors duration-(
 export function DemoBar() {
   return (
     <aside aria-label="About this demo" className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 rounded-lg bg-surface-2 px-3 py-1.5 text-xs text-muted-foreground">
-      <span className="min-w-0 max-sm:basis-full">Demo: everything here is invented, and nothing is saved.</span>
-      <Link href="/engine" className={LINK}>See the engine run</Link>
+      <span className="min-w-0 max-sm:basis-full">Demo with invented data. Changes aren&apos;t saved.</span>
+      <Link href="/engine" className={LINK}>Example run</Link>
       <a href={REPO_URL} className={LINK}>Code<span className="max-sm:hidden"> on GitHub</span></a>
     </aside>
   );

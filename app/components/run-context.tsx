@@ -10,6 +10,7 @@ import { cellKey, idsForScope, inFlight, modelName, runEndLine } from "@/lib/run
 import { previewRunAction, startRunAction, stopRunAction } from "@/app/(app)/c/[campaign]/run-actions";
 
 type Result = { error?: string; ok?: string; cancelled?: boolean };
+type Ask = { text: string; cost: string; model: string; skipped: string };
 type Editing = { step: number; api: GridApi; focusedId: string | null; opened?: number };
 type Runs = {
   view: RunView; models: string[]; llmReady: boolean; campaign: string;
@@ -32,7 +33,7 @@ export function useRuns(): Runs {
   return c;
 }
 
-const REACH = "Could not reach the app. Reload the page or sign in again.";
+const REACH = "Couldn't reach Mud. Try again.";
 const EMPTY: Record<Scope, string> = {
   "This row": "Click a cell in the row first.",
   "First 10 rows in the view": "No rows in the view. Clear the search or a column filter.",
@@ -136,14 +137,14 @@ export function RunProvider({ initial, models, llmReady, campaign, children }: {
   }, []);
 
   // One confirm at a time: a new one answers the old one with Cancel, so no caller waits forever.
-  const [confirm, setConfirm] = useState<{ text: string; skipped: string } | null>(null);
+  const [confirm, setConfirm] = useState<Ask | null>(null);
   const answer = useRef<((go: boolean) => void) | null>(null);
   const back = useRef<HTMLElement | null>(null);
-  const ask = useCallback((text: string, skipped: string) => new Promise<boolean>((resolve) => {
+  const ask = useCallback((next: Ask) => new Promise<boolean>((resolve) => {
     answer.current?.(false);
     back.current = document.activeElement as HTMLElement | null;
     answer.current = resolve;
-    setConfirm({ text, skipped });
+    setConfirm(next);
   }), []);
   const reply = (go: boolean) => {
     answer.current?.(go);
@@ -158,7 +159,7 @@ export function RunProvider({ initial, models, llmReady, campaign, children }: {
     if (p.error) return { error: p.error };
     if (!p.runnable) return { error: "No row in this selection can run." + (p.skipped ? ` ${p.skipped}.` : "") };
     const n = p.runnable;
-    const go = await ask(`Run Email ${step} on ${n} ${n === 1 ? "company" : "companies"} · ${p.estimate} · ${modelName(p.model)}`, p.skipped ?? "");
+    const go = await ask({ text: `Run Email ${step} on ${n} ${n === 1 ? "company" : "companies"}?`, cost: p.estimate ?? "", model: modelName(p.model), skipped: p.skipped ?? "" });
     if (!go) return { ok: "Nothing ran.", cancelled: true };
     let r: Result;
     try { r = await startRunAction({ campaign, step, companyIds, scope }); } catch { return { error: REACH }; }
@@ -201,12 +202,15 @@ export function RunProvider({ initial, models, llmReady, campaign, children }: {
       {children}
       {confirm ? (
         // above the selection bar (bottom-6), which stays up while a bulk run asks
-        <div role="alertdialog" aria-labelledby="run-confirm" aria-describedby={confirm.skipped ? "run-confirm-skipped" : undefined}
+        <div role="alertdialog" aria-labelledby="run-confirm" aria-describedby="run-confirm-facts"
              onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); reply(false); } }}
              className="fixed bottom-20 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-popover py-2 pr-2 pl-4 shadow-7 animate-in fade-in-0 slide-in-from-bottom-2 duration-(--moderate) ease-spring">
           <div className="min-w-0">
             <p id="run-confirm" className="num text-sm font-[550]">{confirm.text}</p>
-            {confirm.skipped ? <p id="run-confirm-skipped" className="num text-xs text-muted-foreground">{confirm.skipped}</p> : null}
+            <p id="run-confirm-facts" className="num flex gap-3 text-xs text-muted-foreground">
+              <span title={confirm.model} className="inline-block first-letter:uppercase">{confirm.cost}</span>
+              {confirm.skipped ? <span title={confirm.skipped.split(": ")[1]}>{confirm.skipped.split(":")[0]}</span> : null}
+            </p>
           </div>
           <div className="ml-auto flex gap-1">
             <Button size="sm" onClick={() => reply(true)}>Run</Button>

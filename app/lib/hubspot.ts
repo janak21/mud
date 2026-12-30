@@ -289,7 +289,7 @@ export async function tokenCall(s: HubspotSettings, grant: { code: string } | { 
   const res = await f("https://api.hubapi.com/oauth/v3/token", { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } });
   const j = await res.json().catch(() => null) as (Tokens & { error?: string; message?: string; error_description?: string }) | null;
   if (!res.ok || !j?.access_token) {
-    if (j?.error === "invalid_grant" && "refresh_token" in grant) throw new Error("HubSpot no longer accepts Mud's connection. An Owner reconnects HubSpot on the Integrations page.");
+    if (j?.error === "invalid_grant" && "refresh_token" in grant) throw new Error("The HubSpot connection expired. An Owner must reconnect it in Integrations.");
     throw new Error(`HubSpot sign-in failed: ${j?.error_description ?? j?.message ?? res.status}`);
   }
   return j;

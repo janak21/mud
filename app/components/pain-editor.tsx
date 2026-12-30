@@ -1,12 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { Help } from "@/components/help";
 import { AddIcon, CheckIcon, EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PERSONAS } from "@/lib/cells";
 import { personaLabel } from "@/lib/panel";
 import type { PainForm, SignalForm, SourceOption } from "@/lib/pain-edit";
@@ -19,13 +20,11 @@ const BLANK: PainForm = { id: null, name: "", definition: "", severity: 2, angle
 const newSignal = (source: string): SignalForm => ({ id: null, signal: "", source, weight: "weak", active: true, requires: [] });
 const toggled = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-// A labelled field. The hint says what the engine does with the value, so nobody has to open the YAML to know.
-function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cn("block space-y-1.5", className)}>
       <span className="block text-xs font-[550]">{label}</span>
       {children}
-      {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
     </label>
   );
 }
@@ -57,16 +56,15 @@ function SignalRow({ s, n, others, sources, onChange }: {
   return (
     <li className={cn("space-y-2.5 rounded-xl bg-surface-3 p-3 shadow-2", !s.active && "opacity-70")}>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span className="num font-mono">{s.id ?? "New"}</span>
+        <span className="num font-[550]">Signal {n}</span>
         <span className="ml-auto flex items-center gap-2">
-          {s.active ? "On" : "Off"}
           <button type="button" role="switch" aria-checked={s.active} aria-label={`Signal ${n} on`} onClick={() => onChange({ ...s, active: !s.active })}
                   className={cn("relative h-4 w-7 rounded-full transition-colors duration-(--fast)", s.active ? "bg-primary" : "bg-active")}>
             <span className={cn("absolute top-0.5 left-0.5 size-3 rounded-full bg-background shadow-2 transition-transform duration-(--moderate) ease-spring", s.active && "translate-x-3")} />
           </button>
         </span>
       </div>
-      <Textarea aria-label={`Signal ${n}`} rows={2} maxLength={300} value={s.signal} placeholder="What the engine looks for, in a few words"
+      <Textarea aria-label={`Signal ${n}`} rows={2} maxLength={300} value={s.signal}
                 onChange={(e) => onChange({ ...s, signal: e.target.value })} />
       <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
         <select aria-label={`Signal ${n} source`} className={select} value={s.source} onChange={(e) => onChange({ ...s, source: e.target.value })}>
@@ -82,13 +80,11 @@ function SignalRow({ s, n, others, sources, onChange }: {
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild disabled={!named.length}>
-            <Button type="button" variant="outline" size="sm" title="Count this signal only when the signals it needs are also found">
+            <Button type="button" variant="outline" size="sm" title="Counts only when these signals are also found">
               Needs{s.requires.length ? <span className="num text-xs text-muted-foreground">{s.requires.length}</span> : null}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>Counts only when these are also found</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             {named.map((o) => (
               <DropdownMenuCheckboxItem key={o.id} checked={s.requires.includes(o.id!)} onSelect={(e) => e.preventDefault()}
                                         onCheckedChange={() => onChange({ ...s, requires: toggled(s.requires, o.id!) })}>
@@ -122,7 +118,7 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
   const save = () => run(async () => {
     let r: { error?: string; ok?: string };
     try { r = await savePainAction({ ...f, objects: objects.split(",").map((o) => o.trim()).filter(Boolean) }); }
-    catch { r = { error: "Could not reach the app. Your changes are still here: reload or sign in again, then save once more." }; }
+    catch { r = { error: "Couldn't reach Mud. Try again." }; }
     if (r.error) { setError(r.error); toast.error(r.error); return; }
     toast.success(r.ok ?? "Saved.");
     setOpen(false);
@@ -133,17 +129,15 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
       <SheetTrigger asChild>
         {pain ? <Button variant="ghost" size="sm"><EditIcon />Edit</Button> : <Button size="sm"><AddIcon />New pain</Button>}
       </SheetTrigger>
-      <SheetContent className="gap-0" onInteractOutside={(e) => { if (dirty) e.preventDefault(); }}>
-        <div className="border-b px-6 pt-5 pb-4">
-          <p className="mb-1 text-xs text-muted-foreground">Pain library{pain ? ` · Pain ${pain.id}` : ""}</p>
-          <SheetTitle>{pain ? pain.name : "New pain"}</SheetTitle>
-          <SheetDescription className="mt-1">Saves to Supabase now. Claude Code adds it to pain_library.yaml at the start of its next session, before any campaign runs.</SheetDescription>
+      <SheetContent aria-describedby={undefined} className="gap-0" onInteractOutside={(e) => { if (dirty) e.preventDefault(); }}>
+        <div className="border-b py-4 pr-14 pl-6">
+          <SheetTitle>{pain ? `Edit ${pain.name}` : "New pain"}</SheetTitle>
         </div>
 
         <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-6 py-5">
           <section className="space-y-4">
             <div className="grid grid-cols-[1fr_auto] gap-3">
-              <Field label="Name"><Input value={f.name} maxLength={80} onChange={(e) => set("name", e.target.value)} placeholder="Alert noise" /></Field>
+              <Field label="Name"><Input value={f.name} maxLength={80} onChange={(e) => set("name", e.target.value)} /></Field>
               <Field label="Severity">
                 <div role="radiogroup" aria-label="Severity" className="flex h-8 rounded-lg p-0.5 shadow-[inset_0_0_0_1px_var(--input)]">
                   {[1, 2, 3].map((n) => (
@@ -153,17 +147,17 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
                 </div>
               </Field>
             </div>
-            <Field label="Definition" hint="What goes wrong for the company, in one or two sentences.">
+            <Field label="Definition">
               <Textarea rows={3} maxLength={600} value={f.definition} onChange={(e) => set("definition", e.target.value)} />
             </Field>
-            <Field label="Angle" hint="The short line the email leads with.">
-              <Input maxLength={120} value={f.angle} onChange={(e) => set("angle", e.target.value)} placeholder="Pages that wake everyone" />
+            <Field label="Opening line">
+              <Input maxLength={120} value={f.angle} onChange={(e) => set("angle", e.target.value)} />
             </Field>
-            <Field label={`How ${product} fixes it`} hint="The mechanism line. It must answer the pain line.">
+            <Field label={`How ${product} fixes it`}>
               <Textarea rows={3} maxLength={600} value={f.mechanism} onChange={(e) => set("mechanism", e.target.value)} />
             </Field>
-            <Field label={`${product} objects`} hint="Comma-separated: the exact objects the email names, for example charge, plan.">
-              <Input value={objects} onChange={(e) => setObjects(e.target.value)} placeholder="alert group, rota" />
+            <Field label="Product terms, separated by commas">
+              <Input value={objects} onChange={(e) => setObjects(e.target.value)} />
             </Field>
           </section>
 
@@ -173,10 +167,7 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
           </section>
 
           <section className="space-y-3">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-sm font-semibold">Signals</h3>
-              <span className="text-xs text-muted-foreground">Strong counts alone. Weak only supports.</span>
-            </div>
+            <h3 className="text-sm font-semibold">Signals</h3>
             <ol className="space-y-2">
               {f.signals.map((s, i) => (
                 <SignalRow key={s.id ?? `new-${i}`} s={s} n={i + 1} others={f.signals.filter((_, j) => j !== i)} sources={sources} onChange={(v) => setSignal(i, v)} />
@@ -186,10 +177,7 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
           </section>
 
           <section className="space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold">Proof lines</h3>
-              <p className="mt-0.5 text-xs text-muted-foreground">Used when this pain is diagnosed. With none approved for a campaign, the email uses the named customers line.</p>
-            </div>
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">Proof lines<Help text="If none is approved for a campaign, the email uses the fallback line." /></h3>
             <ul className="space-y-1">
               {proofs.map((p) => {
                 const on = f.proofs.includes(p.id);
@@ -201,7 +189,7 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
                         {on ? <CheckIcon className="size-3 text-primary-foreground" strokeWidth={2.5} /> : null}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-xs font-[550]">{p.customer} <span className="font-mono font-normal text-faint">{p.id}</span></span>
+                        <span className="block text-xs font-[550]">{p.customer}</span>
                         <span className="line-clamp-2 text-xs text-muted-foreground">{p.line}</span>
                       </span>
                     </button>
@@ -213,9 +201,9 @@ export function PainEditor({ pain, sources, proofs, product }: { pain: PainForm 
         </div>
 
         <div className="flex items-center gap-2 border-t px-6 py-3">
-          {error ? <p role="alert" className="mr-auto line-clamp-2 text-xs text-destructive">{error}</p> : <p className="mr-auto text-xs text-muted-foreground">{dirty ? "Unsaved changes" : "No changes"}</p>}
-          <Button variant="ghost" size="sm" onClick={() => onOpen(false)}>Cancel</Button>
-          <Button size="sm" disabled={pending || !dirty} onClick={save}>{pending ? "Saving…" : pain ? "Save" : "Add pain"}</Button>
+          {error ? <p role="alert" className="mr-auto line-clamp-2 text-xs text-destructive">{error}</p> : null}
+          <Button variant="ghost" size="sm" className="ml-auto" onClick={() => onOpen(false)}>Cancel</Button>
+          <Button size="sm" disabled={pending || !dirty} onClick={save}>{pending ? "Saving…" : pain ? "Save pain" : "Create pain"}</Button>
         </div>
       </SheetContent>
     </Sheet>

@@ -137,7 +137,7 @@ describe("push", () => {
 
   it("asks for what is missing before anything else", async () => {
     const f = fakeStore([cand({})]);
-    expect((await push(f.store, qa, null, me, { ...base, mode: "instantly", expect: ["k1"] })).error).toBe("No Instantly key yet. An Owner saves one on the Integrations page.");
+    expect((await push(f.store, qa, null, me, { ...base, mode: "instantly", expect: ["k1"] })).error).toBe("An Owner must add an Instantly key in Integrations.");
     expect((await push(f.store, qa, fakeHttp(() => ({})).http, me, { ...base, mode: "outflo", expect: ["k1"] })).error).toMatch(/LinkedIn account/);
     expect((await push(f.store, qa, fakeHttp(() => ({})).http, me, { ...base, mode: "instantly", expect: ["k1"], name: " " })).error).toMatch(/name/);
     expect(f.saved).toEqual([]);
@@ -181,6 +181,6 @@ describe("checkSequencerKey", () => {
   it("names the OutFlo organization and workspace", async () => {
     const r = await checkSequencerKey("outflo", fake({ "/ping": { data: { orgId: "o1", scopes: SCOPES } },
       "/context": { data: { organization: { name: "Acme" }, current_workspace: { name: "Default" } } } }));
-    expect(r).toEqual({ accountId: "o1", accountName: "Acme · Default" });
+    expect(r).toEqual({ accountId: "o1", accountName: "Acme, Default" });
   });
 });

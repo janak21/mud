@@ -15,7 +15,7 @@ export async function addPerson(_p: State, f: FormData): Promise<State> {
   const me = await requireOwner();
   const email = String(f.get("email") ?? "");
   return done(await addUser(supabaseUserStore(), me, { email, name: String(f.get("name") ?? ""), role: String(f.get("role")) as Role, password: String(f.get("password") ?? "") }),
-              `Added ${email}. Share the first password with them; they set their own at first sign-in.`);
+              `Added ${email}. Share the first password with them.`);
 }
 
 export async function renamePerson(_p: State, f: FormData): Promise<State> {
@@ -29,7 +29,7 @@ export async function renamePerson(_p: State, f: FormData): Promise<State> {
 export async function resetPerson(_p: State, f: FormData): Promise<State> {
   if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireOwner();
-  return done(await resetPassword(supabaseUserStore(), me, String(f.get("email")), String(f.get("password") ?? "")), "New first password set.");
+  return done(await resetPassword(supabaseUserStore(), me, String(f.get("email")), String(f.get("password") ?? "")), "Password reset. Share the first password with them.");
 }
 
 export async function changeRole(_p: State, f: FormData): Promise<State> {
@@ -41,11 +41,11 @@ export async function changeRole(_p: State, f: FormData): Promise<State> {
 export async function turnOff(_p: State, f: FormData): Promise<State> {
   if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireOwner();
-  return done(await disableUser(supabaseUserStore(), me, String(f.get("email"))), "Turned off.");
+  return done(await disableUser(supabaseUserStore(), me, String(f.get("email"))), "Access turned off.");
 }
 
 export async function turnOn(_p: State, f: FormData): Promise<State> {
   if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireOwner();
-  return done(await enableUser(supabaseUserStore(), me, String(f.get("email"))), "Turned back on.");
+  return done(await enableUser(supabaseUserStore(), me, String(f.get("email"))), "Access turned on.");
 }

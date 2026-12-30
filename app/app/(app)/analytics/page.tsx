@@ -50,29 +50,28 @@ export default async function AnalyticsPage() {
   const signals = signalResults(signal.data ?? []);
   const best = rate(outreach.campaigns[0]?.replies ?? 0, outreach.campaigns[0]?.contacted ?? 0) ?? 0, topLeader = rate(leaders[0]?.replies ?? 0, leaders[0]?.contacted ?? 0) ?? 0;
   const most = Math.max(0, ...pains.map((p) => p.total)), added = stages[0].companies, topSignal = signals.top[0]?.found ?? 0;
-  const anySent = pains.some((p) => p.sent);
 
   return (
     <>
       <PageHeader title="Analytics" />
       <div className="space-y-6 px-6 pb-12">
         <div className="grid gap-6 xl:grid-cols-3">
-          <Card title="Outreach" note={`By month of last contact · ${whole(outreach.undated)} with no send date left out`} className="xl:col-span-2">
+          <Card title="Outreach" help={`By month of last contact. Leaves out ${whole(outreach.undated)} with no send date.`} className="xl:col-span-2">
             <OutreachChart data={outreach} />
           </Card>
-          <Card title="Best reply rates" note={`${SMALLEST_LIST}+ contacted`}>
+          <Card title="Best reply rates" help={`Campaigns with at least ${SMALLEST_LIST} people contacted`}>
             <Legend items={CHANNELS} />
             <ul className="mt-4 space-y-4">
               {leaders.map((c) => {
                 const r = rate(c.replies, c.contacted);
                 return <BarRow key={`${c.channel}/${c.name}`} name={c.name} color={CHANNEL_COLOR[c.channel]} share={topLeader ? (r ?? 0) / topLeader : 0}
-                               value={<>{percent(r)}<span className="text-faint"> · {c.replies} of {whole(c.contacted)}</span></>} />;
+                               value={<><span className="mr-3 text-faint">{c.replies} of {whole(c.contacted)}</span>{percent(r)}</>} />;
               })}
             </ul>
           </Card>
         </div>
 
-        <Card title="Campaigns" note="Best reply rate first · No meetings recorded">
+        <Card title="Campaigns">
           <Disclosure label={`Show all ${outreach.campaigns.length}`}>
             <Table>
               <TableHeader>
@@ -103,30 +102,29 @@ export default async function AnalyticsPage() {
         </Card>
 
         <div className="grid gap-6 xl:grid-cols-3">
-          <Card title="Pipeline" note="Mud's campaigns" open="/campaigns">
+          <Card title="Pipeline" open="/campaigns">
             <ul className="space-y-4">
               {stages.map((s, i) => {
                 const lost = i && i < stages.length - 1 ? stages[i - 1].companies - s.companies : 0; // ready and unsent is not lost
                 return <BarRow key={s.stage} name={s.stage} share={added ? s.companies / added : 0}
-                               value={<>{whole(s.companies)}{lost ? <span className="text-faint"> · −{lost}</span> : null}</>} />;
+                               value={<>{lost ? <span className="mr-3 text-faint" title={`${lost} stopped before this step`}>−{lost}</span> : null}{whole(s.companies)}</>} />;
               })}
             </ul>
           </Card>
-          <Card title="Pains diagnosed" note={anySent ? "Companies · reply rate" : "No reply rates yet"} open="/pains">
+          <Card title="Pains diagnosed" open="/pains">
             <Legend items={[{ name: "Tier A", color: TIER.A }, { name: "Tier B", color: TIER.B }, { name: "Tier C", color: TIER.C }]} />
             <ul className="mt-4 space-y-4">
               {pains.map((p) => (
-                <BarRow key={p.name} name={p.name} value={<>{p.total}{p.sent ? <span className="text-faint"> · {percent(rate(p.replied, p.sent))}</span> : null}</>}>
+                <BarRow key={p.name} name={p.name} value={<>{p.sent ? <span className="mr-3 text-faint" title="Reply rate">{percent(rate(p.replied, p.sent))}</span> : null}<span title="Companies">{p.total}</span></>}>
                   {(["A", "B", "C"] as const).map((t) => (p[t] ? <span key={t} className="h-full" style={{ width: `${(p[t] / most) * 100}%`, background: TIER[t] }} title={`Tier ${t}: ${p[t]}`} /> : null))}
                 </BarRow>
               ))}
             </ul>
           </Card>
-          <Card title="Signals found" note={`${signals.held} of ${signals.found} held up`}>
+          <Card title="Top signals" help={`${signals.held} of ${signals.found} found signals were confirmed`}>
             <ul className="space-y-4">
               {signals.top.map((s) => <BarRow key={s.name} name={s.name} value={s.found} share={topSignal ? s.found / topSignal : 0} />)}
             </ul>
-            {signals.rest ? <p className="mt-4 text-xs text-faint">{signals.rest} more signals</p> : null}
           </Card>
         </div>
       </div>

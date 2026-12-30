@@ -59,7 +59,7 @@ type Edit = { contactId: string; field: string };
 async function save(e: Edit, value: string) {
   let r: { error?: string; ok?: string };
   try { r = await editContactCellAction({ contactIds: [e.contactId], field: e.field, value }); }
-  catch { r = { error: "Could not reach the app. Reload the page or sign in again, then edit once more." }; }
+  catch { r = { error: "Couldn't reach Mud. Try again." }; }
   if (r.error) toast.error(r.error); else { toast.success("Saved."); live.changed(); }
   return !r.error;
 }

@@ -7,13 +7,13 @@ export const dynamic = "force-dynamic"; // MUD_DEMO is read when the page is ask
 
 export default function LoginPage() {
   if (isDemo()) return (
-    <AuthFrame title="See Mud at work" note="An outbound engine that has to prove what it says. This demo runs on invented companies and people, and nothing you do here is saved.">
+    <AuthFrame title="Mud demo" note="All companies and people here are invented.">
       <Button asChild size="lg" className="w-full"><a href="/demo">Open the demo</a></Button>
-      <p className="mt-4 text-muted-foreground">No account needed. <a href={REPO_URL} className="underline underline-offset-2 hover:text-foreground">Read the code on GitHub</a></p>
+      <p className="mt-4 text-muted-foreground"><a href={REPO_URL} className="underline underline-offset-2 hover:text-foreground">Code on GitHub</a></p>
     </AuthFrame>
   );
   return (
-    <AuthFrame title="Welcome back">
+    <AuthFrame title="Sign in">
       <LoginForm />
     </AuthFrame>
   );

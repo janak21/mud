@@ -38,9 +38,9 @@ export async function runItem(deps: ItemDeps, model: string): Promise<ItemResult
   const loaded = await deps.load();
   if ("error" in loaded) return failed(loaded.error);
   const { input, draft } = loaded;
-  if (!draft) return failed("No draft for this step yet: run stage 5 in Claude Code.");
+  if (!draft) return failed("No draft yet.");
   const step = input.step.step;
-  if (step === 1 && pricingStale(input.pricing?.fetchedAt ?? null, deps.now())) return failed("Pricing page older than 7 days: re-scrape in Claude Code.");
+  if (step === 1 && pricingStale(input.pricing?.fetchedAt ?? null, deps.now())) return failed("The pricing page is over 7 days old. Fetch it again in Claude Code.");
 
   const messages = buildMessages(input);
   const proofId = step === 1 ? input.proof.proof_id : null;
@@ -76,7 +76,7 @@ export async function runItem(deps: ItemDeps, model: string): Promise<ItemResult
       regenerated = true;
       messages.push({ role: "user", content: fixMessage(qa.errors) });
     } else {
-      return failed(`QA still fails: ${qa.errors.join("; ")}`);
+      return failed(`Checks still fail: ${qa.errors.join("; ")}`);
     }
   }
 }

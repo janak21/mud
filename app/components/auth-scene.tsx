@@ -38,7 +38,7 @@ export function AuthScene() {
           </span>
         </div>
         <div className={`${COLUMNS} h-8 border-b border-hairline text-xs font-medium text-muted-foreground`}>
-          <ColumnLabel displayName="Company" /><ColumnLabel displayName="Fit" /><ColumnLabel displayName="Status" /><ColumnLabel displayName="Contacts" />
+          <ColumnLabel displayName="Company" /><ColumnLabel displayName="Tier" /><ColumnLabel displayName="Status" /><ColumnLabel displayName="Contacts" />
         </div>
         {ROWS.map((r, i) => (
           <div key={r.name} className={`${COLUMNS} h-10 border-b border-hairline`}>

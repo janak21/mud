@@ -58,12 +58,12 @@ const slugOf = (name: string, taken: Set<string>) => {
 export function planPainSave(f: PainForm, state: SaveState): { payload: SavePayload } | { error: string } {
   const need = (v: unknown, label: string, max: number) =>
     typeof v !== "string" || !v.trim() ? `${label} is empty.` : v.length > max ? `${label} is longer than ${max} characters.` : null;
-  const err = need(f.name, "Name", LIMITS.name) ?? need(f.definition, "Definition", LIMITS.text) ?? need(f.angle, "Angle", LIMITS.angle)
+  const err = need(f.name, "Name", LIMITS.name) ?? need(f.definition, "Definition", LIMITS.text) ?? need(f.angle, "Opening line", LIMITS.angle)
     ?? need(f.mechanism, "How it fixes it", LIMITS.text);
   if (err) return { error: err };
   if (![1, 2, 3].includes(f.severity)) return { error: "Severity must be 1, 2 or 3." };
   const objects = Array.isArray(f.objects) ? f.objects.filter((o) => typeof o === "string").map((o) => o.trim()).filter(Boolean) : [];
-  if (!objects.length) return { error: "Name at least one product object (for example: status page)." };
+  if (!objects.length) return { error: "Add at least one product term." };
   if (!Array.isArray(f.leadPersonas) || !f.leadPersonas.length) return { error: "Pick at least one lead persona." };
   const secondary = Array.isArray(f.secondaryPersonas) ? f.secondaryPersonas : [];
   const bad = [...f.leadPersonas, ...secondary].find((p) => !PERSONAS.includes(p));

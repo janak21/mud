@@ -59,7 +59,7 @@ describe("runItem", () => {
   });
   it("still over the cap after the trim: failed after two calls", async () => {
     const t = deps([reply("long"), reply("longer")], () => ["104 words, cap 90"]);
-    expect(await runItem(t.d, "m")).toMatchObject({ status: "failed", error: "QA still fails: 104 words, cap 90" });
+    expect(await runItem(t.d, "m")).toMatchObject({ status: "failed", error: "Checks still fail: 104 words, cap 90" });
     expect(t.calls).toHaveLength(2);
     expect(t.written).toEqual([]);
   });
@@ -77,7 +77,7 @@ describe("runItem", () => {
   it("still failing after its retry: failed, nothing written", async () => {
     const t = deps([reply("I love it."), reply("I love it more.")], () => ["banned word 'love'"]);
     const r = await runItem(t.d, "m");
-    expect(r).toMatchObject({ status: "failed", error: "QA still fails: banned word 'love'", costUsd: 0.02 });
+    expect(r).toMatchObject({ status: "failed", error: "Checks still fail: banned word 'love'", costUsd: 0.02 });
     expect(t.written).toEqual([]);
   });
   it("a rate limit is retried with backoff", async () => {
@@ -96,12 +96,12 @@ describe("runItem", () => {
   });
   it("step 1 with a pricing page older than 7 days fails before any call", async () => {
     const t = deps([], () => [], { load: async () => ({ input: { ...input, pricing: { ...input.pricing, fetchedAt: "2026-09-01T00:00:00Z" } }, draft }) });
-    expect(await runItem(t.d, "m")).toEqual({ status: "failed", error: "Pricing page older than 7 days: re-scrape in Claude Code.", costUsd: 0 });
+    expect(await runItem(t.d, "m")).toEqual({ status: "failed", error: "The pricing page is over 7 days old. Fetch it again in Claude Code.", costUsd: 0 });
     expect(t.calls).toEqual([]);
   });
   it("no draft yet fails with a plain reason", async () => {
     const t = deps([], () => [], { load: async () => ({ input, draft: null }) });
-    expect((await runItem(t.d, "m")).error).toBe("No draft for this step yet: run stage 5 in Claude Code.");
+    expect((await runItem(t.d, "m")).error).toBe("No draft yet.");
   });
   it("a reply that is not JSON gets one more try", async () => {
     const t = deps(["Sorry.", reply("I saw it.")], () => []);

@@ -23,6 +23,6 @@ export async function showPromptAction(input: { campaign: string; companyId: str
   } catch (e) {
     unstable_rethrow(e);
     console.error(e);
-    return { error: `The server failed: ${e instanceof Error ? e.message : String(e)}` };
+    return { error: `Couldn't load the prompt: ${e instanceof Error ? e.message : String(e)}` };
   }
 }

@@ -19,7 +19,7 @@ export async function removeContactAction(input: { campaign: string; contactId: 
   const me = await requireMember();
   const campaign = str(input?.campaign);
   return done(await removeContact(supabaseMarkStore(), me, { campaign, contactId: str(input?.contactId), reason: str(input?.reason) }),
-    "Removed. Later contact runs will not add this person back.");
+    "Contact removed.");
 }
 
 export async function excludeCompanyAction(input: { campaign: string; companyId: string; reason: string }): Promise<ActionResult> {
@@ -27,7 +27,7 @@ export async function excludeCompanyAction(input: { campaign: string; companyId:
   const me = await requireMember();
   const campaign = str(input?.campaign);
   return done(await excludeCompany(supabaseMarkStore(), me, { campaign, companyId: str(input?.companyId), reason: str(input?.reason) }),
-    "Excluded.");
+    "Company excluded.");
 }
 
 // The table's selection bar: the same rules as one row, run row by row, with one reason for all of them.

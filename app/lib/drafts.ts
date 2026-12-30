@@ -83,7 +83,7 @@ export async function acceptSuggestion(store: DraftStore, qa: Qa, actor: AppUser
   const d = await find(store, input.campaign, input.draftId);
   if (!d) return { error: "This email is not in this campaign." };
   if (d.suggested_body === null) return { error: "There is no suggestion on this email." };
-  if (input.seen !== undefined && input.seen !== d.suggested_body) return { error: "The engine wrote a newer version meanwhile. Reload to see it." };
+  if (input.seen !== undefined && input.seen !== d.suggested_body) return { error: "There is a newer suggestion. Reload to see it." };
   const text = { subject: d.suggested_subject, body: d.suggested_body };
   // the suggestion's settings come with it, so the Draft is current under them; an older suggestion with none keeps the Draft's
   const shared = { ...text, proof_id: d.suggested_proof_id, ...(d.suggested_recipe_hash ? { recipe_hash: d.suggested_recipe_hash } : {}),

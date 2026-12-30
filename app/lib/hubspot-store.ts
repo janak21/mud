@@ -49,7 +49,7 @@ export async function hubspotApi(): Promise<{ http: Http; portal: string } | nul
   if (!c || c.sealed !== data.refresh_token || c.until < Date.now()) {
     let refresh: string;
     try { refresh = unseal(data.refresh_token, s.tokenKey); } catch {
-      throw new Error("Mud cannot read the saved HubSpot connection (HUBSPOT_TOKEN_KEY changed?). An Owner reconnects HubSpot on the Integrations page.");
+      throw new Error("Mud can't read the saved HubSpot connection. An Owner must reconnect it in Integrations.");
     }
     const t = await tokenCall(s, { refresh_token: refresh });
     let sealed = data.refresh_token;

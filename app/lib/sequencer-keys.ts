@@ -33,7 +33,7 @@ export async function sequencerApi(dest: Destination): Promise<Http | null> {
     const k = sealKey();
     let key: string;
     try { if (!k) throw new Error(); key = unseal(data.refresh_token, k); } catch {
-      throw new Error(`Mud cannot read the saved ${dest === "instantly" ? "Instantly" : "OutFlo"} key (HUBSPOT_TOKEN_KEY changed?). An Owner saves it again on the Integrations page.`);
+      throw new Error(`Mud can't read the saved ${dest === "instantly" ? "Instantly" : "OutFlo"} key. An Owner must save it again in Integrations.`);
     }
     return sequencerHttp(dest, key);
   }
@@ -44,7 +44,7 @@ export async function sequencerApi(dest: Destination): Promise<Http | null> {
 // Checks the key with the sequencer first; only a key that works is stored.
 export async function saveKey(dest: Destination, key: string, by: string): Promise<{ error?: string; ok?: string }> {
   const k = sealKey();
-  if (!k) return { error: "This app cannot store keys yet: HUBSPOT_TOKEN_KEY is not set in its settings." };
+  if (!k) return { error: "Keys can't be saved on this server yet." };
   const check = await checkSequencerKey(dest, sequencerHttp(dest, key));
   if ("error" in check) return check;
   const { error } = await adminClient().from("integrations").upsert({

@@ -98,7 +98,7 @@ export async function checkSequencerKey(dest: Destination, http: Http): Promise<
   let name = ping.data.orgId;
   try {
     const c = await http("GET", "/context") as { data?: { organization?: { name?: string }; current_workspace?: { name?: string } } };
-    name = [c?.data?.organization?.name, c?.data?.current_workspace?.name].filter(Boolean).join(" · ") || name;
+    name = [c?.data?.organization?.name, c?.data?.current_workspace?.name].filter(Boolean).join(", ") || name;
   } catch { /* the name is a courtesy; the key works */ }
   return { accountId: ping.data.orgId, accountName: name };
 }
@@ -203,15 +203,15 @@ export async function push(store: ExportStore, qa: Qa, http: Http | null, actor:
   const dest = destinationOf(input.mode), name = input.name.trim().slice(0, 200);
   if (input.mode !== "instantly-csv" && !name) return { error: "Give the new campaign a name." };
   if (input.mode === "outflo" && !input.senderId) return { error: "Pick the LinkedIn account that sends." };
-  if (input.mode !== "instantly-csv" && !http) return { error: `No ${SEQUENCER[dest]} key yet. An Owner saves one on the Integrations page.` };
+  if (input.mode !== "instantly-csv" && !http) return { error: `An Owner must add an ${SEQUENCER[dest]} key in Integrations.` };
   const p = await plan(store, qa, input.campaign, input.scope, dest, input.now);
   // the dialog showed a list; push exactly that list or nothing
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
-  if (!same(p.rows.map((r) => r.contactId), input.expect)) return { error: "Some contacts changed since you opened this. Close it and open it again to review." };
+  if (!same(p.rows.map((r) => r.contactId), input.expect)) return { error: "Some contacts changed. Open this again." };
   if (!p.rows.length) return { error: "Nobody to send." };
   const saved = await store.saveBatch({ campaign: input.campaign, by: actor.email, leftOut: p.leftOut, destination: dest, status: input.mode === "instantly-csv" ? "done" : "pushing" }, p.rows);
   if ("error" in saved) return saved;
-  if (input.mode === "instantly-csv") return { ok: `Downloaded ${p.rows.length} contacts for Instantly.`, csv: instantlyCsv(p.rows) };
+  if (input.mode === "instantly-csv") return { ok: `Exported ${p.rows.length} ${p.rows.length === 1 ? "contact" : "contacts"}.`, csv: instantlyCsv(p.rows) };
 
   // shortcut: if the app stops mid-push the batch stays "pushing" and its contacts count as sent (safe: no double send);
   // free them by hand in Supabase. Add a sweep on boot if it ever happens.

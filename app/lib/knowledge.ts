@@ -78,7 +78,7 @@ type CampaignConfig = {
   sequence?: { step: number; channel?: string; word_cap?: number | null; structure?: string | null }[];
 };
 type CampaignRow = { campaign_id: string; name: string | null; sender: string | null; config: unknown };
-const stepLabel = (s: NonNullable<CampaignConfig["sequence"]>[number]) => `${words(s.channel ?? "email")} ${s.step}${s.word_cap ? ` · ${s.word_cap} words` : ""}`;
+const stepLabel = (s: NonNullable<CampaignConfig["sequence"]>[number]) => `${words(s.channel ?? "email")} ${s.step}${s.word_cap ? ` (${s.word_cap} words)` : ""}`;
 const stepItems = (sequence: CampaignConfig["sequence"]): KnowledgeItem[] =>
   (sequence ?? []).filter((s) => s.structure).map((s) => ({ label: stepLabel(s), text: s.structure ?? "" }));
 
@@ -92,7 +92,7 @@ export function campaignSections(campaigns: CampaignRow[]): KnowledgeSection[] {
     if (c.sender) items.push({ label: "Sender", text: c.sender });
     if (scope?.company_count) items.push({ label: "Scope", text: `${scope.company_count} companies, ${scope.contacts_per_company ?? 0} contacts each` });
     items.push(...stepItems(sequence));
-    return { heading: `In ${c.name || c.campaign_id}`, source: `${c.campaign_id}.yaml`, items };
+    return { heading: c.name || c.campaign_id, source: `${c.campaign_id}.yaml`, items };
   });
 }
 
@@ -102,7 +102,7 @@ type MessagingDraft = { campaign_id: string; company_id: string; subject: string
 const TIER_TAG: Record<string, KnowledgeTag["variant"]> = { A: "green", B: "blue", C: "grey" };
 const tierTags = (rows: { tier: string }[]): KnowledgeTag[] => ["A", "B", "C"].flatMap((tier) => {
   const n = rows.filter((r) => r.tier === tier).length;
-  return n ? [{ label: `Tier ${tier} · ${n}`, variant: TIER_TAG[tier] }] : [];
+  return n ? [{ label: `${n} Tier ${tier}`, variant: TIER_TAG[tier] }] : [];
 });
 const companies = (n: number) => `${n} ${n === 1 ? "company" : "companies"}`;
 
@@ -126,12 +126,12 @@ export function messagingSections({ campaigns, pains, diagnoses, drafts, proofs 
   return [
     ...campaigns.flatMap((c): KnowledgeSection[] => {
       const items = stepItems(((c.config ?? {}) as CampaignConfig).sequence);
-      return items.length ? [{ heading: `The sequence in ${c.name || c.campaign_id}`, source: `${c.campaign_id}.yaml`, items }] : [];
+      return items.length ? [{ heading: `${c.name || c.campaign_id} sequence`, source: `${c.campaign_id}.yaml`, items }] : [];
     }),
     ...used.map((p): KnowledgeSection => {
       const rows = on(p.pain_id), found = best(rows), proof = found?.draft.proof_id ? line.get(found.draft.proof_id) : undefined;
       const items: KnowledgeItem[] = [];
-      if (p.angle) items.push({ label: "Angle", text: p.angle });
+      if (p.angle) items.push({ label: "Opening line", text: p.angle });
       if (p.mechanism) items.push({ label: "How it's solved", text: p.mechanism });
       if (p.product_objects?.length) items.push({ label: "Product terms", tags: p.product_objects.map((label) => ({ label: words(label) })) });
       if (proof) items.push({ label: "Proof", text: proof });
@@ -140,7 +140,7 @@ export function messagingSections({ campaigns, pains, diagnoses, drafts, proofs 
     }),
     ...(fork.length ? [{
       heading: "No clear pain", note: companies(fork.length), example: forkBest?.example,
-      items: [{ label: "Message", text: "A fork email: three common walls for their stage, and they pick one. No pain is claimed" }, { label: "Used on", tags: tierTags(fork) }],
+      items: [{ label: "Message", text: "Names three common problems and asks which is closest" }, { label: "Used on", tags: tierTags(fork) }],
     }] : []),
     ...(unused.length ? [{ heading: "Not used yet", items: [{ label: "Pains", tags: unused.map((p) => ({ label: p.name })) }] }] : []),
   ];
@@ -161,7 +161,7 @@ export function playSections(campaigns: CampaignRow[], { statuses, tiers, people
     const items: KnowledgeItem[] = [
       { label: "Who", text: cfg.list_source ?? undefined, tags: goal.filter((t) => t !== null) },
       { label: "Screen", text: `Never-contact list${cfg.dedupe?.cooldown_days ? `, then anyone contacted in the last ${cfg.dedupe.cooldown_days} days` : ""}`, tags: left ? [{ label: `${left} left out`, variant: "grey" }] : [] },
-      { label: "Research", text: `Public pages first, then paid data${provider ? ` through ${words(provider)}` : ""} only for what a signal reads` },
+      { label: "Research", text: `Public pages first, then paid data${provider ? ` through ${words(provider)}` : ""}` },
       { label: "Diagnose", text: "One pain a company, proved by validated quotes", tags: tierTags(tiers.filter((t) => t.campaign_id === c.campaign_id)) },
       { label: "Message", text: "Pain, how it's solved, proof", tags: [{ label: "Open messaging", href: "/knowledge/messaging" }] },
       { label: "Reach", text: cfg.personas?.route_by === "diagnosed_pain" ? "The people who feel the diagnosed pain" : undefined, tags: [{ label: `${people[c.campaign_id] ?? 0} people`, href: `/c/${c.campaign_id}/contacts` }] },

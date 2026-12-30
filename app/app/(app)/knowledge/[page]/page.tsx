@@ -43,7 +43,7 @@ export default async function KnowledgePage({ params }: { params: Promise<{ page
       }
       default: return sections.length
         ? <Sections sections={sections} />
-        : <p className="border-t border-hairline px-6 py-5 text-muted-foreground">Nothing written yet. Ask Claude Code to add this page to knowledge.yaml.</p>;
+        : <p className="border-t border-hairline px-6 py-5 text-muted-foreground">Nothing written yet</p>;
     }
   };
 

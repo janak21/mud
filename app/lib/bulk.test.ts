@@ -13,5 +13,5 @@ test("eachRow keeps going past a refusal or a thrown call", async () => {
     if (n === 3) throw new Error("network");
     return {};
   });
-  expect(r).toEqual({ done: 2, errors: ["no", "Could not reach the app."] });
+  expect(r).toEqual({ done: 2, errors: ["no", "Couldn't reach Mud."] });
 });

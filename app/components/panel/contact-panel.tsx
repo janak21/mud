@@ -69,7 +69,7 @@ export function ContactPanelView({ panel, qa, campaign, isOwner }: { panel: Cont
           <div className="space-y-3">
             {panel.drafts.map((d) => <DraftCard key={d.draftId} draft={d} qa={qa} campaign={campaign} isOwner={isOwner}
               {...(d.channel === "email" && d.step <= 3 ? { companyId: panel.company.companyId,
-                promptNote: `A run writes ${panel.company.name}'s email, and this contact's copy follows it unless it was edited here.` } : {})} />)}
+                promptNote: `${panel.company.name}'s` } : {})} />)}
           </div>
         ) : <Empty>No emails yet.</Empty> },
         { id: "evidence", label: "Evidence", count: c.evidence.length, content: <>

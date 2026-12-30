@@ -17,8 +17,8 @@ describe("messagingSections", () => {
   });
 
   it("opens with the sequence, then the pains in use, most companies first", () => {
-    expect(out.map((s) => s.heading)).toEqual(["The sequence in Pilot", "Big", "Small", "No clear pain", "Not used yet"]);
-    expect(out[0].items).toEqual([{ label: "Email 1 · 80 words", text: "Fact, pain, fix" }]);
+    expect(out.map((s) => s.heading)).toEqual(["Pilot sequence", "Big", "Small", "No clear pain", "Not used yet"]);
+    expect(out[0].items).toEqual([{ label: "Email 1 (80 words)", text: "Fact, pain, fix" }]);
     expect(out[1].note).toBe("3 companies");
     expect(out[2].note).toBe("1 company");
   });
@@ -26,7 +26,7 @@ describe("messagingSections", () => {
     const big = out[1];
     expect(big.example?.company).toBe("c"); // b scored higher, but its draft failed QA
     expect(big.items.find((i) => i.label === "Proof")?.text).toBe("Acme cut night pages in half");
-    expect(big.items.find((i) => i.label === "Used on")?.tags?.map((t) => t.label)).toEqual(["Tier A · 2", "Tier B · 1"]);
+    expect(big.items.find((i) => i.label === "Used on")?.tags?.map((t) => t.label)).toEqual(["2 Tier A", "1 Tier B"]);
   });
   it("gives a pain with no draft to show no example, and says nothing about a proof it did not use", () => {
     const [s] = messagingSections({ campaigns: [], pains: [pain(1, "Small")], diagnoses: [dx("a", 1, "B", 2)], drafts: [draft("a", false)], proofs: [] });
@@ -139,10 +139,10 @@ describe("campaignSections", () => {
       campaign_id: "spring-launch", name: "Spring launch campaign", sender: "Pat",
       config: { offer: { type: "audit", close: "book_a_call" }, scope: { company_count: 30, contacts_per_company: 3 }, sequence: [{ step: 1, channel: "email", word_cap: 80, structure: "Observed fact" }] },
     }]);
-    expect(s.heading).toBe("In Spring launch campaign");
+    expect(s.heading).toBe("Spring launch campaign");
     expect(s.items).toEqual([
       { label: "Offer", text: "Audit" }, { label: "Close", text: "Book a call" }, { label: "Sender", text: "Pat" },
-      { label: "Scope", text: "30 companies, 3 contacts each" }, { label: "Email 1 · 80 words", text: "Observed fact" },
+      { label: "Scope", text: "30 companies, 3 contacts each" }, { label: "Email 1 (80 words)", text: "Observed fact" },
     ]);
   });
   it("leaves out what a campaign has not set", () => {

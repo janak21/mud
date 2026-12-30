@@ -60,7 +60,7 @@ export function CrmCompaniesTable({ rows, pains, isOwner, header, views = [] }: 
     { field: "name", headerName: "Company", pinned: "left", width: 200, cellClass: "font-[550] cell-fill", cellRenderer: NameCell },
     { field: "domain", headerName: "Domain", width: 170, cellClass: "text-muted-foreground" },
     campaigns as ColDef<CrmCompanyRow>,
-    { field: "tier", headerName: "Fit", width: 84, headerTooltip: "In the newest campaign",
+    { field: "tier", headerName: "Tier", width: 84, headerTooltip: "In the newest campaign",
       ...dropdown<CrmCompanyRow>(TIERS, diagnosed, (v) => <TierBadge tier={v} />) },
     { field: "status", headerName: "Status", width: 216, headerTooltip: "In the newest campaign",
       ...dropdown<CrmCompanyRow>(STATUSES, (p) => isOwner && p.data?.status !== "SENT", (v) => <StatusBadge status={v ?? ""} />),

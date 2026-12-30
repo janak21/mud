@@ -16,7 +16,7 @@ type CC = { company_id: string; status: string; status_detail: string | null; pr
 type DX = { company_id: string; tier: string; pain_id: number | null; score: number; timing_score: number; lead_persona: string | null };
 const TIER_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
 export const painLabel = (painId: number | null, names: Map<number, string>) =>
-  painId !== null ? names.get(painId) ?? `Pain ${painId}` : "Fork email (no pain asserted)";
+  painId !== null ? names.get(painId) ?? `Pain ${painId}` : "No clear pain";
 
 // The one sentence that best shows why a company is on the list: validated evidence for its diagnosed pain, strong first.
 // Tier C asserts no pain, so it quotes nothing. Callers pass validated evidence only.

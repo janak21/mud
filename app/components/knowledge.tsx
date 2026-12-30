@@ -50,19 +50,19 @@ export function KnowledgeHead({ title, logo, draft, questions, updated }: { titl
     <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-6 pt-5 pb-4">
       {logo}
       <h2 className="text-base font-semibold tracking-[-0.02em]">{title}</h2>
-      {draft ? <Badge variant="amber" title="Claude wrote this from the sources shown. The client owner has not confirmed it yet.">Draft</Badge> : null}
+      {draft ? <Badge variant="amber" title="Written by Claude and not confirmed yet">Draft</Badge> : null}
       {questions ? <a href="#to-confirm" className="num text-xs text-muted-foreground transition-colors duration-(--fast) hover:text-foreground">{questions} to confirm</a> : null}
       {updated ? <span className="num ml-auto text-xs text-faint">Updated {updated}</span> : null}
     </header>
   );
 }
 
+// A web page opens as a link. A file in the repo means nothing to a reader, so it is not shown.
 function Source({ source }: { source: string }) {
   const { label, href } = sourceLink(source);
-  const text = "shrink-0 truncate text-xs text-faint max-sm:max-w-40";
   return href
-    ? <a href={href} target="_blank" rel="noreferrer" title={href} className={cn(text, "transition-colors duration-(--fast) hover:text-foreground")}>{label}</a>
-    : <span title={source} className={text}>{label}</span>;
+    ? <a href={href} target="_blank" rel="noreferrer" title={href} className="shrink-0 truncate text-xs text-faint transition-colors duration-(--fast) hover:text-foreground max-sm:max-w-40">{label}</a>
+    : null;
 }
 
 // A page's facts: quiet labels, loud values, and where each block came from. `leads` adds the pains a persona leads on.
@@ -150,7 +150,7 @@ export function ProofList({ proofs, domains, campaigns, painNames }: {
       <ul className="mt-3 space-y-4">
         {g.proofs.map((p) => {
           const tag = proofTag(p, campaigns);
-          const pains = (p.pains ?? []).map((id) => painNames.get(id)).filter(Boolean).join(" · ");
+          const pains = (p.pains ?? []).map((id) => painNames.get(id)).filter((name) => name !== undefined);
           return (
             <li key={p.proof_id}>
               {/* a proof line is used word for word, so it is shown word for word */}
@@ -159,8 +159,7 @@ export function ProofList({ proofs, domains, campaigns, painNames }: {
                 <Badge variant={tag.variant} title={tag.title}>{tag.label}</Badge>
                 {p.reply_only ? <Badge variant="grey">Replies only</Badge> : null}
                 {p.is_fallback ? <Badge variant="grey">Fallback</Badge> : null}
-                {pains ? <span className="text-xs text-muted-foreground">{pains}</span> : null}
-                <span title={p.source ?? undefined} className="ml-auto font-mono text-xs text-faint max-sm:ml-0">{p.proof_id}</span>
+                {pains.map((name) => <span key={name} className="text-xs text-muted-foreground">{name}</span>)}
               </div>
             </li>
           );
@@ -172,7 +171,7 @@ export function ProofList({ proofs, domains, campaigns, painNames }: {
 
 // What Claude Code can do here: how each thing starts, what it does, its steps, and the instructions it follows, word for word.
 export function SkillList({ skills }: { skills: Skill[] }) {
-  if (!skills.length) return <p className="border-t border-hairline px-6 py-5 text-muted-foreground">No skills found in this build.</p>;
+  if (!skills.length) return <p className="border-t border-hairline px-6 py-5 text-muted-foreground">No skills yet</p>;
   return skills.map((s) => {
     const Icon = s.start ? SkillIcon : AgentIcon;
     return (
@@ -181,7 +180,6 @@ export function SkillList({ skills }: { skills: Skill[] }) {
           <Icon className="size-4 shrink-0 text-muted-foreground" />
           <Heading>{s.title}</Heading>
           {s.byHand ? <Badge variant="grey">You start it</Badge> : <Badge variant="violet">Claude starts it</Badge>}
-          <span title={s.file} className="ml-auto truncate text-xs text-faint max-sm:hidden">{s.file.replace(".claude/", "")}</span>
         </div>
         {s.start ? <p className="mt-2 font-mono text-xs wrap-anywhere text-muted-foreground">{s.start}</p> : null}
         <p className="mt-2 max-w-[68ch] leading-[1.375rem] wrap-anywhere">{s.description}</p>
@@ -235,14 +233,14 @@ const CAPS: Record<string, string> = { email: "Email", linkedin_dm: "LinkedIn DM
 export function VoiceView({ rules }: { rules: VoiceRules }) {
   return (
     <>
-      <Sections sections={[{ heading: "How it reads", source: "voice_rules.yaml", items: voiceStructure(rules.structure).map((text) => ({ text })) }]} />
+      <Sections sections={[{ heading: "Writing rules", items: voiceStructure(rules.structure).map((text) => ({ text })) }]} />
       <Chips heading="Banned words" values={rules.banned_words} />
       <Chips heading="Banned phrases" values={rules.banned_phrases} />
       <Chips heading="Banned customers" values={rules.banned_customers} />
       <Chips heading="Banned characters" values={rules.banned_characters.map(characterName)} />
       <Sections sections={[
         { heading: "Spelling", items: rules.banned_patterns.map((p) => ({ text: p.reason })) },
-        { heading: "Word limits unless a campaign sets its own", items: Object.entries(rules.default_word_caps).map(([k, v]) => ({ label: CAPS[k] ?? k, text: `${v} words` })) },
+        { heading: "Default word limits", items: Object.entries(rules.default_word_caps).map(([k, v]) => ({ label: CAPS[k] ?? k, text: `${v} words` })) },
       ]} />
     </>
   );

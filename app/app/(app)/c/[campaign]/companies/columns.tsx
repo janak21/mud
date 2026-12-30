@@ -91,7 +91,7 @@ function CompaniesGrid({ rows: initial, loadedAt, campaign, pains, isOwner, head
     };
     return [
       { field: "name", headerName: "Company", pinned: "left", width: 196, cellClass: "font-[550] cell-fill", cellRenderer: NameCell },
-      { field: "tier", headerName: "Fit", width: 116, ...dropdown<CompanyRow>(TIERS, diagnosed, (v) => <TierBadge tier={v} />), cellRenderer: FitCell },
+      { field: "tier", headerName: "Tier", width: 116, ...dropdown<CompanyRow>(TIERS, diagnosed, (v) => <TierBadge tier={v} />), cellRenderer: FitCell },
       { field: "status", headerName: "Status", width: 150, tooltip: (p) => p.data?.statusDetail ?? null,
         ...dropdown<CompanyRow>(STATUSES, (p) => isOwner && p.data?.status !== "SENT", (v) => <StatusBadge status={v ?? ""} />),
         valueFormatter: (p) => statusLabel(p.value ?? ""),
@@ -112,7 +112,7 @@ function CompaniesGrid({ rows: initial, loadedAt, campaign, pains, isOwner, head
           <Link className="num underline decoration-border underline-offset-4 hover:decoration-foreground"
                 href={`/c/${campaign}/contacts?company=${encodeURIComponent(p.data.domain)}`}>{p.value}</Link>
         ) },
-      { field: "warnings", headerName: "QA warnings", initialHide: true, width: 132, type: "rightAligned", cellRenderer: WarningCount },
+      { field: "warnings", headerName: "Warnings", initialHide: true, width: 132, type: "rightAligned", cellRenderer: WarningCount },
       { field: "suggestions", headerName: "Suggestions", initialHide: true, width: 130, type: "rightAligned", cellRenderer: WarningCount },
     ];
   }, [campaign, painsKey, isOwner, cellOf, setCell]);
@@ -120,7 +120,7 @@ function CompaniesGrid({ rows: initial, loadedAt, campaign, pains, isOwner, head
     ...[1, 2, 3].map((step) => ({
       label: `Run Email ${step}`, run: (picked: CompanyRow[]) => run(step, picked.map((r) => r.companyId), "Selected rows"),
     })),
-    ...(isOwner ? [{ label: "Exclude", danger: true, reason: "Why exclude them? (never contacted)",
+    ...(isOwner ? [{ label: "Exclude", danger: true, reason: "Reason",
       run: (rs: CompanyRow[], reason: string) => excludeCompaniesAction({ campaign, companyIds: rs.map((r) => r.companyId), reason }) }] : []),
   ], [run, isOwner, campaign]);
   return <>
@@ -129,7 +129,7 @@ function CompaniesGrid({ rows: initial, loadedAt, campaign, pains, isOwner, head
         valuesView("ready", "Ready to send", "status", [statusLabel("READY_TO_SEND")], rows.filter((r) => r.status === "READY_TO_SEND").length),
         valuesView("attention", "Needs attention", "status", NEEDS_ATTENTION.map(statusLabel), rows.filter((r) => NEEDS_ATTENTION.includes(r.status)).length),
         ...countView("suggestions", "Suggestions", rows, "suggestions"),
-        ...countView("warnings", "QA warnings", rows, "warnings"),
+        ...countView("warnings", "Warnings", rows, "warnings"),
       ] }}
       sheets={<SheetTabs campaign={campaign} current="companies" />} status={<RunProgress />}
       onRowClick={(r) => openPanel(r.companyId)} panelField="name"

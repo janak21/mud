@@ -54,7 +54,7 @@ export function Reasoning({ rationale, unmatched, children }: { rationale: strin
           {rest.length ? <div className="max-w-[68ch] space-y-2 leading-[1.375rem] text-muted-foreground">{rest.map((l, i) => <p key={i}>{l}</p>)}</div> : null}
           {unmatched ? (
             <div className="max-w-[68ch] rounded-lg bg-muted px-4 py-3 leading-[1.375rem]">
-              <p className="mb-1 text-xs font-[550] text-muted-foreground">Also noticed, not in the pain library</p>
+              <p className="mb-1 text-xs font-[550] text-muted-foreground">Other findings</p>
               {sentences(unmatched).map((l, i) => <p key={i}>{l}</p>)}
             </div>
           ) : null}
@@ -75,7 +75,7 @@ export function EvidenceList({ items }: { items: EvidenceItem[] }) {
         <li key={e.id} className="py-3 first:pt-0 last:pb-0">
           <p className={e.counted ? "font-[550]" : "text-muted-foreground"}>{e.signal}</p>
           <blockquote className="mt-0.5 line-clamp-2 max-w-[68ch] leading-[1.3125rem] text-muted-foreground" title={e.quote.length > 120 ? e.quote : undefined}>
-            {quoteLines(e.quote).map((line, i) => <Fragment key={i}>{i ? <span aria-hidden className="text-faint"> · </span> : null}{line}</Fragment>)}
+            {quoteLines(e.quote).map((line, i) => <Fragment key={i}>{i ? <br /> : null}{line}</Fragment>)}
           </blockquote>
           <div className="mt-1.5 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             {e.url ? (
@@ -104,7 +104,7 @@ export function QaList({ errors, blocking }: { errors: string[]; blocking: strin
   );
 }
 
-const KIND: Record<string, string> = { engine: "Written by the engine", human: "Edited", suggestion_accepted: "Engine version accepted" };
+const KIND: Record<string, string> = { engine: "Written by Mud", human: "Edited", suggestion_accepted: "Suggestion used" };
 
 export function History({ items }: { items: RevisionItem[] }) {
   if (!items.length) return null;
@@ -117,7 +117,7 @@ export function History({ items }: { items: RevisionItem[] }) {
         {items.map((r, i) => (
           <li key={i} className="relative">
             <span className="absolute top-1.5 -left-[1.1875rem] size-1.5 rounded-full bg-faint" />
-            <p className="text-muted-foreground">{KIND[r.kind] ?? r.kind} · {r.author} · {r.at}</p>
+            <p className="flex flex-wrap gap-x-3 text-muted-foreground"><span>{KIND[r.kind] ?? r.kind}</span><span>{r.author}</span><span className="num">{r.at}</span></p>
             {r.subject ? <p className="mt-1 font-[550]">{r.subject}</p> : null}
             <p className="mt-0.5 whitespace-pre-line leading-[1.125rem] text-foreground/80">{r.body}</p>
           </li>

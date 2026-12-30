@@ -95,8 +95,8 @@ describe("Companies: views", () => {
   it("saves what is shown as a team view and opens it", async () => {
     await grid();
     await act(async () => { fireEvent.click(await tab(/^Ready to send/)); });
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Save what's shown as a view" })); });
-    const box = screen.getByRole("textbox", { name: "Name this view" });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Save view" })); });
+    const box = screen.getByRole("textbox", { name: "View name" });
     await act(async () => {
       fireEvent.change(box, { target: { value: "  Hot list " } });
       fireEvent.submit(box.closest("form")!);
@@ -104,7 +104,7 @@ describe("Companies: views", () => {
     await waitFor(() => expect(saveView).toHaveBeenCalledTimes(1));
     expect(saveView.mock.calls[0][0]).toMatchObject({ table: "companies", name: "  Hot list ", state: { filters: { status: { values: ["Ready to send"] } } } });
     expect((await tab(/^Hot list$/)).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByRole("textbox", { name: "Name this view" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "View name" })).toBeNull();
   });
 
   it("gives a count its tab only when it is not zero, and counts companies", async () => {
@@ -114,7 +114,7 @@ describe("Companies: views", () => {
     await waitFor(() => expect(screen.queryByText("Acme")).toBeNull());
     expect(screen.getByText("Beta")).toBeTruthy();
     expect(screen.getByText("Cedar")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^QA warnings/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Warnings/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Flagged for Claude/ })).toBeNull();
   });
 
@@ -125,7 +125,7 @@ describe("Companies: views", () => {
     render(<ContactsTable rows={[person, { ...person, contactId: "k2", name: "Bea", suggestion: true }]} loadedAt="2026-10-12T00:00:00Z" campaign="spring-launch" search="" runView={view} models={[]} llmReady />);
     await screen.findByText("Ada"); // the grid is ready for a tab to act on
     expect((await tab(/^Suggestions/)).textContent).toContain("1");
-    expect(screen.queryByRole("button", { name: /^QA warnings/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Warnings/ })).toBeNull();
     await act(async () => { fireEvent.click(await tab(/^Suggestions/)); });
     await waitFor(() => expect(screen.queryByText("Ada")).toBeNull());
     expect(screen.getByText("Bea")).toBeTruthy();
@@ -175,12 +175,12 @@ describe("Companies: views", () => {
     const page = (rows: CompanyRow[]) => <CompaniesTable rows={rows} loadedAt="2026-10-12T00:00:00Z" campaign="spring-launch" pains={["Rates in code"]} isOwner runView={view} models={[]} llmReady />;
     const r = render(page([row, { ...row, companyId: "c2", name: "Beta", domain: "beta.com", warnings: 2 }]));
     await screen.findByText("Acme");
-    await act(async () => { fireEvent.click(await tab(/^QA warnings/)); });
+    await act(async () => { fireEvent.click(await tab(/^Warnings/)); });
     await waitFor(() => expect(screen.queryByText("Acme")).toBeNull());
     r.rerender(page([row, { ...row, companyId: "c2", name: "Beta", domain: "beta.com", warnings: 0 }]));
     await screen.findByText("Acme");
     expect(screen.getByText("Beta")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^QA warnings/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Warnings/ })).toBeNull();
     expect((await tab(/^All/)).getAttribute("aria-pressed")).toBe("true");
   });
 });

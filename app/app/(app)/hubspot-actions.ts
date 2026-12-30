@@ -19,7 +19,7 @@ async function reported<T>(f: () => Promise<T>): Promise<T | { error: string }> 
   try { return await f(); } catch (e) {
     unstable_rethrow(e);
     await reportError({ source: "action", message: errorText(e), detail: stackOf(e), path: "hubspot actions" });
-    return { error: `The server failed: ${errorText(e)}` };
+    return { error: "Something went wrong. See Errors." };
   }
 }
 
@@ -77,15 +77,15 @@ export async function pushHubspotAction(input: { scope: Scope; expect: string[] 
   return reported(async () => {
     const me = await requireMember();
     const api = await hubspotApi();
-    if (!api) return { error: hubspotSettings() ? "HubSpot is not connected. An Owner connects it on the Integrations page." : "HubSpot is not set up in this app's settings." };
+    if (!api) return { error: hubspotSettings() ? "An Owner must connect HubSpot in Integrations." : "HubSpot isn't set up on this server." };
     const p = await plan(scope(input?.scope));
     const expect = Array.isArray(input?.expect) ? input.expect.filter((x): x is string => typeof x === "string").sort() : [];
-    if (keys(await toSend(p, api.portal)).join("\n") !== expect.join("\n")) return { error: "Some records changed since you opened this. Close it and open it again to review." };
-    if (!expect.length) return { error: "Nothing to send: everything here is already in HubSpot as it is now." };
+    if (keys(await toSend(p, api.portal)).join("\n") !== expect.join("\n")) return { error: "Some records changed. Open this again." };
+    if (!expect.length) return { error: "Nothing new to push." };
     await ensureFields(api); // a connection made before Mud score and signals existed gets them now
     const r = await pushHubspot(api.http, supabaseLinkStore(api.portal, me.email), p);
     const line = resultLine(r);
     if (!line && r.failed.length) return { error: `HubSpot took none of them: ${r.failed[0]}`, failed: r.failed };
-    return { ok: r.failed.length ? `${line} ${r.failed.length} did not go and can be pushed again.` : line, failed: r.failed };
+    return { ok: r.failed.length ? `${line} ${r.failed.length} not pushed.` : line, failed: r.failed };
   });
 }

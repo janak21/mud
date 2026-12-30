@@ -28,20 +28,20 @@ async function open(person: Person, self = false) {
 
 describe("PersonMenu", () => {
   it("offers everything for a teammate", async () => {
-    expect(await open(ada)).toEqual(["Change name", "Reset password", "Make Owner", "Turn off"]);
+    expect(await open(ada)).toEqual(["Change name", "Reset password", "Make Owner", "Turn off access"]);
   });
   it("never lets someone change their own role or turn themselves off", async () => {
     expect(await open(ada, true)).toEqual(["Change name", "Reset password"]);
   });
   it("offers a way back for someone turned off, and no password", async () => {
-    expect(await open({ ...ada, off: true, owner: true })).toEqual(["Change name", "Make Editor", "Turn back on"]);
+    expect(await open({ ...ada, off: true, owner: true })).toEqual(["Change name", "Make Editor", "Turn on access"]);
   });
   it("asks for a name when there is none", async () => {
-    expect((await open({ ...ada, name: null }))[0]).toBe("Add a name");
+    expect((await open({ ...ada, name: null }))[0]).toBe("Add name");
   });
   it("runs an action for that person", async () => {
     await open(ada);
-    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Turn off" })); });
+    await act(async () => { fireEvent.click(screen.getByRole("menuitem", { name: "Turn off access" })); });
     await waitFor(() => expect(turnOff).toHaveBeenCalled());
     expect((turnOff.mock.calls[0][1] as FormData).get("email")).toBe("ada@example.com");
   });

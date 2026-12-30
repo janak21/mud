@@ -29,10 +29,12 @@ export default async function PainsPage() {
   const editor = (id: number | null) => ed
     ? <PainEditor pain={id === null ? null : ed.forms.find((p) => p.id === id) ?? null} sources={ed.sources} proofs={ed.proofs} product={product} />
     : null;
+  const signalText = new Map(pains.flatMap((p) => p.signals.map((s) => [s.signalId, s.signal] as const)));
   const stack = (names: string[]) => [...new Set(names)].map((name) => ({ name, domain: domains.get(name) }));
   return (
     <>
-      <PageHeader title="Pain library">{editor(null)}</PageHeader>
+      <PageHeader title="Pain library"
+                  help={`A strong signal is ${scoring.strong} points and a weak one is ${scoring.weak}.\nTier A starts at ${scoring.tier_a_min} points, Tier B at ${scoring.tier_b_min}.`}>{editor(null)}</PageHeader>
       <div className="space-y-2 px-6 pb-12">
         {pains.map((p) => (
           <details key={p.painId} className={cn("group rounded-xl bg-surface-3 shadow-2", !p.active && "opacity-60")}>
@@ -42,8 +44,8 @@ export default async function PainsPage() {
               <Severity value={p.severity} />
               {p.active ? null : <Badge variant="grey">Turned off</Badge>}
               {ed?.waiting.has(p.painId) ? (
-                <Badge variant="amber" title={`Edited in the app by ${ed.waiting.get(p.painId)}. Claude Code adds it to the YAML at the start of its next session.`}>
-                  Waiting for Claude Code
+                <Badge variant="amber" title={`Saved by ${ed.waiting.get(p.painId)}. Claude Code uses it from its next session.`}>
+                  Sync pending
                 </Badge>
               ) : null}
               <span className="ml-auto max-sm:hidden"><CompanyStack companies={stack(p.signals.flatMap((s) => s.companies))} max={8} /></span>
@@ -63,9 +65,9 @@ export default async function PainsPage() {
                     {p.signals.map((s) => (
                       <TableRow key={s.signalId} className={s.active ? undefined : "opacity-60"}>
                         <TableCell className="whitespace-normal">
-                          {s.signal}{s.requires.length ? <span className="block text-xs text-muted-foreground">Needs {s.requires.join(", ")}</span> : null}
+                          {s.signal}{s.requires.length ? <span className="block text-xs text-muted-foreground" title={s.requires.map((id) => signalText.get(id) ?? id).join("\n")}>Needs {s.requires.length} other {s.requires.length === 1 ? "signal" : "signals"}</span> : null}
                         </TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">{s.source}</TableCell>
+                        <TableCell className="text-muted-foreground first-letter:uppercase">{s.source.replace(/_/g, " ")}</TableCell>
                         <TableCell><Badge variant={s.weight === "strong" ? "violet" : "grey"} title={`${s.points} ${s.points === 1 ? "point" : "points"}`}>{s.weight === "strong" ? "Strong" : "Weak"}</Badge></TableCell>
                         <TableCell><CompanyStack companies={stack(s.companies)} /></TableCell>
                       </TableRow>
@@ -76,10 +78,6 @@ export default async function PainsPage() {
             </div>
           </details>
         ))}
-        {/* the rules behind every score: fixed settings, so they sit under the list rather than reading as numbers to watch */}
-        <p className="px-1 pt-2 text-xs text-muted-foreground">
-          Strong signal {scoring.strong} pts · Weak signal {scoring.weak} pt{scoring.weak === 1 ? "" : "s"} · Tier A from {scoring.tier_a_min} pts · Tier B from {scoring.tier_b_min} pts
-        </p>
       </div>
     </>
   );

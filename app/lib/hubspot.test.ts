@@ -238,6 +238,6 @@ describe("OAuth pieces", () => {
 
   it("says plainly when HubSpot no longer accepts the connection", async () => {
     const f = (async () => new Response(JSON.stringify({ error: "invalid_grant", status: "BAD_REFRESH_TOKEN" }), { status: 400 })) as typeof fetch;
-    await expect(tokenCall(s, { refresh_token: "r" }, f)).rejects.toThrow(/reconnects HubSpot on the Integrations page/);
+    await expect(tokenCall(s, { refresh_token: "r" }, f)).rejects.toThrow(/must reconnect it in Integrations/);
   });
 });

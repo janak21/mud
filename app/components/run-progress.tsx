@@ -15,8 +15,8 @@ export function RunProgress() {
         <span role="progressbar" aria-label={`Email ${r.step} progress`} aria-valuemin={0} aria-valuemax={r.total} aria-valuenow={done} className="h-1 w-24 shrink-0 overflow-hidden rounded-full bg-active max-md:hidden">
           <span className="block h-full rounded-full bg-primary transition-[width] duration-(--slow) ease-spring" style={{ width: `${r.total ? (done / r.total) * 100 : 0}%` }} />
         </span>
-        <span className="num shrink-0">{done} / {r.total}</span>
-        <Button size="xs" variant="ghost" onClick={() => void stop(r.runId)} title={`Stop the run on Email ${r.step}. Nothing more is written.`}><StopIcon />Stop</Button>
+        <span className="num shrink-0">{done} of {r.total}</span>
+        <Button size="xs" variant="ghost" onClick={() => void stop(r.runId)}><StopIcon />Stop</Button>
       </span>
     );
   });

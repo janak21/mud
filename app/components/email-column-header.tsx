@@ -25,7 +25,7 @@ export function EmailColumnHeader(p: IHeaderParams) {
       <ColumnLabel displayName={p.displayName} />
       {/* the full "Waiting for Claude Code" badge does not fit a 180px header: a dot here, the badge in Edit column */}
       {view.waiting ? (
-        <span role="img" aria-label={`Waiting for Claude Code. ${waitingTitle(view.waiting.by)}`} title={`Waiting for Claude Code. ${waitingTitle(view.waiting.by)}`}
+        <span role="img" aria-label={waitingTitle(view.waiting.by)} title={waitingTitle(view.waiting.by)}
               className="size-1.5 shrink-0 rounded-full bg-warning" />
       ) : null}
       {active ? (
@@ -42,7 +42,7 @@ export function EmailColumnHeader(p: IHeaderParams) {
         <DropdownMenuContent align="end" className="w-60">
           <DropdownMenuItem onSelect={() => editColumn({ step, api: p.api, focusedId })}><EditIcon />Edit column</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>{llmReady ? `Run Email ${step} on` : "Add LLM_KEY to .env.app"}</DropdownMenuLabel>
+          <DropdownMenuLabel>{llmReady ? `Run Email ${step} on` : "No AI key is set up"}</DropdownMenuLabel>
           {SCOPES.filter((s) => s !== "This row" || focusedId).map((s) => (
             <DropdownMenuItem key={s} disabled={!llmReady} onSelect={() => void runScope(step, s, p.api, focusedId)}>{s}</DropdownMenuItem>
           ))}

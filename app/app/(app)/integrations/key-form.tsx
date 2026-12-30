@@ -17,7 +17,7 @@ export function KeyForm({ dest, label, saved }: { dest: "instantly" | "outflo"; 
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full max-w-sm">
           <PasswordInput name="key" required autoComplete="off" spellCheck={false} aria-label={`${label} API key`}
-            placeholder={saved ? "Paste a new key to replace it" : `Paste the ${label} API key`} />
+            placeholder={saved ? "New API key" : "API key"} />
         </div>
         <Button size="sm" variant={saved ? "outline" : "default"} disabled={pending}>{pending ? `Checking with ${label}…` : saved ? "Replace key" : "Save key"}</Button>
       </div>

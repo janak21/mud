@@ -74,7 +74,7 @@ describe("painResults", () => {
     const p = painResults([{ ...base, tier: "A", pain_name: "Alert noise", companies_diagnosed: 7 }, { ...base, tier: "B", pain_name: "Alert noise", companies_diagnosed: 4 },
       { ...base, tier: "C", pain_name: null, companies_diagnosed: 15 }]);
     expect(p[0]).toMatchObject({ name: "Alert noise", A: 7, B: 4, total: 11 }); // a real pain comes first, even when Tier C is larger
-    expect(p[1]).toMatchObject({ name: "No pain asserted", C: 15, total: 15 });
+    expect(p[1]).toMatchObject({ name: "No clear pain", C: 15, total: 15 });
   });
 });
 

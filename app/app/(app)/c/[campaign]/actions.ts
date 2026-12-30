@@ -32,7 +32,7 @@ export async function saveDraftAction(input: { campaign: string; draftId: string
   const r = await saveDraft(supabaseDraftStore(), await qaFor(campaign), me,
     { campaign, draftId: str(input?.draftId), subject: typeof input?.subject === "string" ? input.subject : null, body: str(input?.body), base: baseOf(input?.base) });
   const n = r.updated ?? 0;
-  return done(r, n === 0 ? "No change to save." : n > 1 ? `Saved for the company and ${n - 1} contacts that follow it.` : "Saved.");
+  return done(r, n === 0 ? "No change to save." : n > 1 ? `Saved for the company and ${n - 1} ${n === 2 ? "contact" : "contacts"}.` : "Saved.");
 }
 
 export async function acceptSuggestionAction(input: { campaign: string; draftId: string; seen?: string }): Promise<ActionResult> {
@@ -40,12 +40,12 @@ export async function acceptSuggestionAction(input: { campaign: string; draftId:
   const me = await requireMember();
   const campaign = str(input?.campaign);
   const r = await acceptSuggestion(supabaseDraftStore(), await qaFor(campaign), me, { campaign, draftId: str(input?.draftId), seen: typeof input?.seen === "string" ? input.seen : undefined });
-  return done(r, "The engine version is now the email.");
+  return done(r, "Suggestion used.");
 }
 
 export async function rejectSuggestionAction(input: { campaign: string; draftId: string }): Promise<ActionResult> {
   if (isDemo()) return { error: DEMO_NOTE };
   const me = await requireMember();
   const campaign = str(input?.campaign);
-  return done(await rejectSuggestion(supabaseDraftStore(), me, { campaign, draftId: str(input?.draftId) }), "Kept the current text.");
+  return done(await rejectSuggestion(supabaseDraftStore(), me, { campaign, draftId: str(input?.draftId) }), "Suggestion discarded.");
 }

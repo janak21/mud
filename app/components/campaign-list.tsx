@@ -22,9 +22,8 @@ export async function CampaignList({ heading = true }: { heading?: boolean }) {
                 <span className="grid size-6 shrink-0 place-items-center rounded-md bg-selected text-xs font-semibold text-muted-foreground">{c.name[0]?.toUpperCase()}</span>
                 <span className="min-w-0 flex-1 truncate font-[550]">{c.name}</span>
                 {c.status !== "active" ? <span className="text-xs text-faint capitalize">{c.status}</span> : null}
-                <span className="num hidden w-56 text-right text-muted-foreground sm:block">
-                  {c.companies} companies<span className="px-1.5 text-faint">·</span>{c.people} people
-                </span>
+                <span className="num hidden w-28 text-right text-muted-foreground sm:block">{c.companies} {c.companies === 1 ? "company" : "companies"}</span>
+                <span className="num hidden w-24 text-right text-muted-foreground sm:block">{c.people} {c.people === 1 ? "person" : "people"}</span>
                 <span className="num w-28 text-right text-muted-foreground max-sm:hidden">{shortDate(c.createdAt)}</span>
                 <NextIcon className="size-4 text-faint transition-transform duration-(--fast) ease-spring group-hover:translate-x-0.5 group-hover:text-foreground" />
               </Link>
@@ -33,7 +32,7 @@ export async function CampaignList({ heading = true }: { heading?: boolean }) {
         </div>
       ) : (
         <p className="max-w-[60ch] pt-4 text-muted-foreground">
-          No campaigns yet. Campaigns are made in Claude Code: run <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">/new-campaign</code> there, then confirm its scope.
+          No campaigns yet. Create one in Claude Code with <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">/new-campaign</code>
         </p>
       )}
     </section>

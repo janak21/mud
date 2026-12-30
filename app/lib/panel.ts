@@ -72,7 +72,7 @@ export function pageOf(url: string) {
 const STATUS: Record<string, string> = {
   NEW: "New", EXCLUDED: "Excluded", DUPLICATE: "Already contacted", SCRAPED: "Pages fetched", SCRAPE_FAILED: "Fetch failed",
   EVIDENCED: "Evidence found", PASS_A_FAILED: "Evidence step failed", VALIDATED: "Evidence checked", VALIDATION_FAILED: "Evidence check failed",
-  DIAGNOSED: "Diagnosed", PASS_B_FAILED: "Diagnosis failed", DRAFTED: "Emails written", QA_FAILED: "Emails failed QA",
+  DIAGNOSED: "Diagnosed", PASS_B_FAILED: "Diagnosis failed", DRAFTED: "Emails written", QA_FAILED: "Emails failed checks",
   READY_FOR_CONTACTS: "Waiting for contacts", NO_CONTACTS: "No contacts found", READY_TO_SEND: "Ready to send", SENT: "Sent",
 };
 export const statusLabel = (s: string) => STATUS[s] ?? s;

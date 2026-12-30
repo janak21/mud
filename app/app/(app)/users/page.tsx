@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { PageHeader, Stat } from "@/components/page-header";
+import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,9 +17,6 @@ export default async function UsersPage() {
   return (
     <>
       <PageHeader title="Team">
-        <Stat label="Owners" value={list.filter((p) => p.role === "owner" && !p.disabled_at).length} />
-        <Stat label="Editors" value={list.filter((p) => p.role !== "owner" && !p.disabled_at).length} />
-        <Stat label="Turned off" value={list.filter((p) => p.disabled_at).length} tone="muted" />
         <AddPerson />
       </PageHeader>
       <div className="px-6 pb-12">
@@ -27,7 +24,7 @@ export default async function UsersPage() {
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead>Person</TableHead><TableHead className="max-sm:hidden">Email</TableHead><TableHead>Role</TableHead><TableHead>State</TableHead>
+                <TableHead>Person</TableHead><TableHead className="max-sm:hidden">Email</TableHead><TableHead>Role</TableHead><TableHead>Status</TableHead>
                 <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
@@ -37,7 +34,7 @@ export default async function UsersPage() {
                   <TableCell>
                     <span className="flex items-center gap-2.5">
                       <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-active text-xs font-semibold uppercase max-sm:hidden">{(p.name ?? p.email)[0]}</span>
-                      {p.name ? <span className="font-[550]">{p.name}</span> : <span className="text-faint">No name yet</span>}
+                      {p.name ? <span className="font-[550]">{p.name}</span> : <span className="text-faint">No name</span>}
                       {p.email === me.email ? <span className="text-xs text-muted-foreground max-sm:hidden">You</span> : null}
                     </span>
                   </TableCell>
@@ -45,7 +42,7 @@ export default async function UsersPage() {
                   <TableCell><Badge variant={p.role === "owner" ? "violet" : "teal"}>{p.role === "owner" ? "Owner" : "Editor"}</Badge></TableCell>
                   <TableCell>
                     <StatusBadge hue={p.disabled_at ? "grey" : p.must_change_password ? "amber" : "green"}
-                               label={p.disabled_at ? "Turned off" : p.must_change_password ? "Must set a password" : "Active"} />
+                               label={p.disabled_at ? "Turned off" : p.must_change_password ? "Must set password" : "Active"} />
                   </TableCell>
                   <TableCell className="w-10 text-right">
                     <PersonMenu person={{ email: p.email, name: p.name, owner: p.role === "owner", off: !!p.disabled_at }} self={p.email === me.email} />

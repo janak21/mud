@@ -18,7 +18,7 @@ type Result = { error?: string; ok?: string };
 const UUID = /^[0-9a-f-]{36}$/i;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const ids = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && UUID.test(x)))].slice(0, 5000) : []);
-const NO_KEY = "Add LLM_KEY to .env.app";
+const NO_KEY = "No AI key is set up.";
 
 // A server action that throws reaches the page as "Could not reach the app", hiding the cause (and Next hides the message
 // in production). The run actions return the reason instead. Sign-in redirects still throw: Next handles those.
@@ -26,7 +26,7 @@ async function reported<T>(f: () => Promise<T>): Promise<T | { error: string }> 
   try { return await f(); } catch (e) {
     unstable_rethrow(e);
     await reportError({ source: "action", message: errorText(e), detail: stackOf(e), path: "run actions" });
-    return { error: `The server failed: ${e instanceof Error ? e.message : String(e)}` };
+    return { error: "Something went wrong. See Errors." };
   }
 }
 
@@ -46,7 +46,7 @@ async function saveColumn(input: { campaign: string; step: number; structure: st
   });
   if (error) return { error: "Could not save: " + error.message };
   revalidatePath(`/c/${campaign}`, "layout");
-  return { ok: "Saved. Claude Code pulls it into the campaign file at its next session." };
+  return { ok: "Saved." };
 }
 
 export type StepVersion = { editedBy: string; editedAt: string; structure: string; wordCap: number | null; model: string | null };
@@ -101,7 +101,7 @@ async function previewRun(input: { campaign: string; step: number; companyIds: s
   const settings = await stepSettings(campaign, step);
   if (!settings) return { error: "This is not an email step." };
   const model = settings.model ?? defaultModel();
-  if (!model) return { error: "Set LLM_MODELS in .env.app" };
+  if (!model) return { error: "No AI model is set up." };
   const eligible = await eligibility(campaign, step, ids(input?.companyIds));
   const runnableIds = eligible.filter((e) => !e.reason).map((e) => e.companyId);
   const skipped = summarizeSkips(eligible.map((e) => e.reason));
@@ -127,7 +127,7 @@ async function startRun(input: { campaign: string; step: number; companyIds: str
   const settings = await stepSettings(campaign, step);
   if (!settings) return { error: "This is not an email step." };
   const model = settings.model ?? defaultModel();
-  if (!model) return { error: "Set LLM_MODELS in .env.app" };
+  if (!model) return { error: "No AI model is set up." };
   const scope = str(input?.scope);
   if (!(RUN_LABELS as readonly string[]).includes(scope)) return { error: "Pick what to run." };
   const eligible = await eligibility(campaign, step, ids(input?.companyIds));
@@ -167,5 +167,5 @@ async function stopRun(input: { campaign: string; runId: string }): Promise<Resu
   if (error || !data) return { error: "Run not found." };
   const { error: e } = await db.rpc("stop_run", { p_run: runId, p_reason: `Stopped by ${me.email}` });
   if (e) return { error: "Could not stop the run: " + e.message };
-  return { ok: "Stopped. Nothing more will be written." };
+  return { ok: "Run stopped." };
 }

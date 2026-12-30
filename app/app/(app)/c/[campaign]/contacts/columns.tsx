@@ -66,7 +66,7 @@ function ContactsGrid({ rows: initial, loadedAt, search, campaign, header, views
   // Made once: this grid re-renders on every run poll, and new columns would reset the widths and order a person set.
   const columns = useMemo<ColDef<ContactRow>[]>(() => [
     { field: "name", headerName: "Contact", pinned: "left", width: 196, cellClass: "font-[550] cell-fill", cellRenderer: PersonCell },
-    { field: "qaOk", headerName: "QA", initialHide: true, width: 108, valueFormatter: (p) => (p.value ? "Pass" : "Warnings"),
+    { field: "qaOk", headerName: "Checks", initialHide: true, width: 108, valueFormatter: (p) => (p.value ? "Pass" : "Warnings"),
       cellRenderer: (p: { value: boolean }) => (p.value ? <span className="text-muted-foreground">Pass</span>
         : <span className="inline-flex items-center gap-1.5 font-[550] text-warning"><WarningIcon className="size-3.5" />Warnings</span>) },
     { field: "suggestion", headerName: "Suggestion", initialHide: true, width: 124, valueFormatter: (p) => (p.value ? "Waiting" : "None") },
@@ -86,7 +86,7 @@ function ContactsGrid({ rows: initial, loadedAt, search, campaign, header, views
     ...[1, 2, 3].map((step) => ({
       label: `Run Email ${step}`, run: (rs: ContactRow[]) => runEmail(step, [...new Set(rs.map((r) => r.companyId))], "Selected rows"),
     })),
-    { label: "Remove", danger: true, reason: "Why remove them? (later runs skip them)",
+    { label: "Remove", danger: true, reason: "Reason", title: "Removed contacts can't be added back",
       run: (rs: ContactRow[], reason: string) => removeContactsAction({ campaign, contactIds: rs.map((r) => r.contactId), reason }) },
   ], [campaign, runEmail]);
   // An email cell edit is a contact-only edit: the same server action, QA, history and rules as the side panel.
@@ -96,15 +96,15 @@ function ContactsGrid({ rows: initial, loadedAt, search, campaign, header, views
     const e = contactCellEdit(row, field, value, oldValue);
     if (!e) return { error: "This cell cannot be edited." };
     const r = await saveDraftAction({ campaign, draftId: e.draftId, subject: e.subject, body: e.body, base: e.base });
-    return r.error ? r : { ok: `${row.name}: ${r.ok === "No change to save." ? r.ok : "saved for this contact only."}` };
+    return r.error ? r : { ok: `${row.name}: ${r.ok === "No change to save." ? r.ok : "saved."}` };
   };
   return <>
     <DataTable header={header} columns={columns} data={rows} rowId={(r) => r.contactId} exportName={`${campaign} contacts`} sheets={<SheetTabs campaign={campaign} current="contacts" />} status={<RunProgress />} initialSearch={search} onRowClick={(r) => openPanel(r.contactId)} panelField="name"
       bulkActions={bulkActions} actions={actions}
       views={{ table: "contacts", saved: views, builtIn: [
-        valuesView("check-email", "Email needs a look", "emailStatus", [...EMAIL_CHECKS.filter((c) => c !== "valid"), null].map(emailCheckLabel), rows.filter((r) => r.emailStatus !== "valid").length),
+        valuesView("check-email", "Unverified emails", "emailStatus", [...EMAIL_CHECKS.filter((c) => c !== "valid"), null].map(emailCheckLabel), rows.filter((r) => r.emailStatus !== "valid").length),
         ...someView("suggestions", "Suggestions", "suggestion", ["Waiting"], rows.filter((r) => r.suggestion).length),
-        ...someView("warnings", "QA warnings", "qaOk", ["Warnings"], rows.filter((r) => !r.qaOk).length),
+        ...someView("warnings", "Warnings", "qaOk", ["Warnings"], rows.filter((r) => !r.qaOk).length),
       ] }}
       onCellEdit={onCellEdit}
     />

@@ -47,12 +47,12 @@ export function AppSidebar({ campaigns, email, name, role, collapsed: initial, t
       <div className="flex h-14 items-center gap-2.5 px-3.5">
         <Mark />
         <Wordmark className={cn(label, "h-[1.125rem]")} />
-        <button onClick={toggle} aria-label={collapsed ? "Open the sidebar" : "Fold the sidebar"} title={collapsed ? "Open the sidebar" : "Fold the sidebar"}
+        <button onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                 className="ml-auto grid size-7 place-items-center rounded-md text-faint transition-colors duration-(--fast) hover:bg-hover hover:text-foreground group-data-[collapsed=true]/sb:hidden max-md:hidden">
           <SidebarIcon className="size-4" />
         </button>
       </div>
-      <button onClick={toggle} aria-label="Open the sidebar" title="Open the sidebar"
+      <button onClick={toggle} aria-label="Expand sidebar" title="Expand sidebar"
               className="mx-auto mb-1 hidden size-7 place-items-center rounded-md text-faint hover:bg-hover hover:text-foreground group-data-[collapsed=true]/sb:grid max-md:hidden!">
         <SidebarIcon className="size-4" />
       </button>

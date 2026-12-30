@@ -29,5 +29,5 @@ export async function savePainAction(form: PainForm): Promise<{ error?: string; 
   const { error } = await db.rpc("save_pain_from_app", { p_by: me.email, p_pain: plan.payload });
   if (error) return { error: `Not saved: ${error.message}` };
   revalidatePath("/", "layout");
-  return { ok: "Saved. Claude Code adds it to pain_library.yaml at the start of its next session." };
+  return { ok: "Pain saved." };
 }

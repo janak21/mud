@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Help } from "@/components/help";
 import { NextIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { pct, PROVIDERS, shows, STAGES, usd, type ClientCost, type EndpointCost, type Share } from "@/lib/cost";
@@ -36,13 +37,12 @@ function niceMax(v: number) {
   return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => m <= x) ?? 10) * e;
 }
 
-export function Card({ title, note, open, className, children }: { title: string; note?: string; open?: string; className?: string; children: React.ReactNode }) {
+export function Card({ title, help, open, className, children }: { title: string; help?: string; open?: string; className?: string; children: React.ReactNode }) {
   return (
     <section className={cn("min-w-0 rounded-xl bg-surface-3 p-5 shadow-2", className)}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="flex items-center gap-1.5 text-base font-semibold">{title}{help ? <Help text={help} /> : null}</h2>
         <div className="flex items-baseline gap-3">
-          {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}
           {open ? <Link href={open} className="inline-flex items-center gap-0.5 text-xs text-muted-foreground transition-colors duration-(--fast) hover:text-foreground">Open<NextIcon className="size-3" /></Link> : null}
         </div>
       </div>
@@ -117,7 +117,7 @@ export function SpendOverTime({ series }: { series: ClientCost["series"] }) {
                     <span className="mb-1 block font-semibold text-foreground">{when}</span>
                     <TipRow name="spent" value={usd(p.spend)} strong />
                     {stages.filter((s) => p.byStage[s]).map((s) => <TipRow key={s} color={stageColor(s)} name={label(s)} value={usd(p.byStage[s])} />)}
-                    {p.failed ? <TipRow color="var(--viz-grey)" name="bought nothing" value={usd(p.failed)} /> : null}
+                    {p.failed ? <TipRow color="var(--viz-grey)" name="returned nothing" value={usd(p.failed)} /> : null}
                     <span className="mt-1 block border-t border-border pt-1"><TipRow name="running total" value={usd(running[i])} /></span>
                   </Tip>
                 </li>
@@ -193,25 +193,6 @@ export function Donut({ items, color, center }: { items: Share[]; color: (name: 
   );
 }
 
-// What the money bought: a meter of spend that returned data against spend on calls that returned nothing, red for the errors.
-export function WasteMeter({ data, failed, errored }: { data: number; failed: number; errored: number }) {
-  const share = data ? failed / data : 0, width = (n: number) => `${(n / (data || 1)) * 100}%`;
-  return (
-    <div className="space-y-2">
-      <div className="flex h-3 gap-[0.125rem] overflow-hidden rounded-full" role="img" aria-label={`${pct(1 - share)} returned data, ${pct(share)} bought nothing`}>
-        {data - failed > 0 ? <span className="h-full rounded-l-full bg-success/70" style={{ width: width(data - failed) }} /> : null}
-        {failed - errored > 0 ? <span className="h-full" style={{ width: width(failed - errored), background: "var(--viz-grey)" }} /> : null}
-        {errored > 0 ? <span className="h-full rounded-r-full bg-destructive" style={{ width: width(errored) }} /> : null}
-        {!data ? <span className="h-full w-full bg-active" /> : null}
-      </div>
-      <div className="flex justify-between text-xs">
-        <span className="text-muted-foreground"><span className="num font-[550] text-foreground">{usd(data - failed)}</span> returned data</span>
-        <span className="text-muted-foreground"><span className={cn("num font-[550]", shows(errored) ? "text-destructive" : "text-foreground")}>{usd(failed)}</span> bought nothing</span>
-      </div>
-    </div>
-  );
-}
-
 // The endpoints that took the most money, as bars split into spend that returned data (stage colour), spend that bought
 // nothing (grey) and spend on errors (red).
 export function TopEndpoints({ endpoints, limit = 8 }: { endpoints: EndpointCost[]; limit?: number }) {
@@ -223,8 +204,8 @@ export function TopEndpoints({ endpoints, limit = 8 }: { endpoints: EndpointCost
         <li key={`${e.stage}/${e.provider}/${e.endpoint}`} tabIndex={0} className="group relative outline-none">
           <div className="mb-1 flex flex-wrap items-baseline gap-x-2 text-xs sm:flex-nowrap">
             <span className="min-w-0 basis-full truncate font-mono text-foreground sm:basis-auto" title={e.endpoint}>{e.endpoint}</span>
-            <span className="shrink-0 text-muted-foreground">{label(e.stage)} · {label(e.provider)}</span>
-            {shows(e.failed) ? <span className={cn("num ml-auto shrink-0", shows(e.errored) ? "text-destructive" : "text-muted-foreground")}>{usd(e.failed)} bought nothing</span> : null}
+            <span className="shrink-0 text-muted-foreground">{label(e.stage)}</span><span className="shrink-0 text-muted-foreground">{label(e.provider)}</span>
+            {shows(e.failed) ? <span className={cn("num ml-auto shrink-0", shows(e.errored) ? "text-destructive" : "text-muted-foreground")}>{usd(e.failed)} returned nothing</span> : null}
             <span className={cn("num shrink-0 font-[550]", !shows(e.failed) && "ml-auto")}>{usd(e.spend)}</span>
           </div>
           <div className="flex h-2.5 gap-[0.125rem] rounded-full bg-active/60 group-hover:bg-active group-focus-visible:ring-2 group-focus-visible:ring-ring/50">
@@ -235,12 +216,11 @@ export function TopEndpoints({ endpoints, limit = 8 }: { endpoints: EndpointCost
           <Tip>
             <span className="mb-1 block font-mono text-foreground">{e.endpoint}</span>
             <TipRow name="spent" value={usd(e.spend)} strong />
-            <TipRow color="var(--viz-grey)" name="bought nothing" value={usd(e.failed)} />
+            <TipRow color="var(--viz-grey)" name="returned nothing" value={usd(e.failed)} />
             <TipRow name={`calls, ${pct(e.successRate)} returned data`} value={String(e.calls)} />
           </Tip>
         </li>
       ))}
-      {endpoints.length > limit ? <li className="text-xs text-muted-foreground">{endpoints.length - limit} more in the table below</li> : null}
     </ul>
   );
 }

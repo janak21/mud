@@ -47,6 +47,6 @@ describe("run-pick", () => {
   });
 
   it("says who saved settings that wait for Claude Code", () => {
-    expect(waitingTitle("ana@example.com")).toBe("Saved by ana@example.com. Claude Code pulls it into the campaign file at its next session.");
+    expect(waitingTitle("ana@example.com")).toBe("Saved by ana@example.com. Claude Code uses it from its next session.");
   });
 });

@@ -19,9 +19,8 @@ export function DraftBadges({ draft }: { draft: PanelDraft }) {
   return (
     <>
       {draft.contactId
-        ? draft.humanEdited ? <Badge variant="info">Edited for this contact</Badge> : <Badge variant="grey">Follows the company email</Badge>
+        ? draft.humanEdited ? <Badge variant="info">Edited</Badge> : <Badge variant="grey">Same as company email</Badge>
         : draft.humanEdited ? <Badge variant="info">Edited</Badge> : null}
-      {draft.suggestion ? <Badge variant="warning"><SuggestionIcon />Engine suggestion</Badge> : null}
     </>
   );
 }
@@ -60,7 +59,7 @@ export function DraftCard({ draft, qa, campaign, isOwner, followers = 0, company
   const cap = capFor(draft.step, draft.channel, qa);
   const run = (fn: () => Promise<Res>, after?: () => void) => start(async () => {
     let r: Res;
-    try { r = await fn(); } catch { r = { error: "Could not reach the app. Your text is still here: reload the page or sign in again, then try once more." }; } // a thrown action must not lose unsaved text
+    try { r = await fn(); } catch { r = { error: "Couldn't reach Mud. Try again." }; } // a thrown action must not lose unsaved text
     setMsg(r.error ? r : {}); // the success message is the toast; an error also stays here
     if (r.error) toast.error(r.error); else if (r.ok) toast.success(r.ok);
     if (!r.error) { after?.(); live.changed(); }
@@ -73,7 +72,7 @@ export function DraftCard({ draft, qa, campaign, isOwner, followers = 0, company
         <DraftBadges draft={draft} />
         <span className="ml-auto flex items-center gap-2">
           <WordMeter words={result.words} cap={cap ?? null} />
-          {!result.errors.length ? <span role="img" aria-label="QA passed" title="QA passed" className="flex text-success"><PassIcon className="size-3.5" /></span> : null}
+          {!result.errors.length ? <span role="img" aria-label="Checks passed" title="Checks passed" className="flex text-success"><PassIcon className="size-3.5" /></span> : null}
         </span>
       </header>
       <div className="px-4 pt-3 pb-3">
@@ -100,7 +99,7 @@ export function DraftCard({ draft, qa, campaign, isOwner, followers = 0, company
           <>
             <Button size="sm" disabled={pending}
                     onClick={() => run(() => saveDraftAction({ campaign, draftId: draft.draftId, subject: hasSubject ? subject : null, body, base: { subject: draft.subject, body: draft.body } }), () => setEditing(false))}>
-              {draft.contactId ? "Save for this contact only" : followers ? `Save for the company and ${followers} contacts that follow it` : "Save for the company"}
+              {draft.contactId ? "Save for this contact" : followers ? `Save for company and ${followers} ${followers === 1 ? "contact" : "contacts"}` : "Save email"}
             </Button>
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => { setEditing(false); setMsg({}); }}>Cancel</Button>
           </>
@@ -113,16 +112,16 @@ export function DraftCard({ draft, qa, campaign, isOwner, followers = 0, company
       {draft.suggestion ? (
         <div className="space-y-2 border-t bg-warning/6 px-4 py-3">
           <p className="flex items-center gap-1.5 text-xs font-[550] text-warning">
-            <SuggestionIcon className="size-3.5" />The engine wrote a new version{draft.suggestion.proofId !== draft.proofId ? " with a different proof line" : ""}
+            <SuggestionIcon className="size-3.5" />Suggestion
           </p>
           {draft.suggestion.subject ? <p className="font-semibold">{draft.suggestion.subject}</p> : null}
           <p className="max-w-[68ch] whitespace-pre-line leading-[1.375rem]">{draft.suggestion.body}</p>
           {isOwner ? (
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button size="sm" disabled={pending} onClick={() => run(() => acceptSuggestionAction({ campaign, draftId: draft.draftId, seen: draft.suggestion!.body }))}>Use the engine version</Button>
-              <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => rejectSuggestionAction({ campaign, draftId: draft.draftId }))}>Keep the current text</Button>
+              <Button size="sm" disabled={pending} onClick={() => run(() => acceptSuggestionAction({ campaign, draftId: draft.draftId, seen: draft.suggestion!.body }))}>Use suggestion</Button>
+              <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => rejectSuggestionAction({ campaign, draftId: draft.draftId }))}>Discard suggestion</Button>
             </div>
-          ) : <p className="text-xs text-muted-foreground">An Owner can accept or reject this.</p>}
+          ) : <p className="text-xs text-muted-foreground">Only an Owner can use this.</p>}
         </div>
       ) : null}
     </article>

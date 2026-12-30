@@ -10,7 +10,7 @@ export default function AppError({ error, reset }: { error: Error & { digest?: s
   return (
     <div className="mx-auto max-w-[24rem] space-y-3 px-6 pt-[18vh]">
       <h1 className="text-xl font-bold tracking-[-0.02em]">This page could not load</h1>
-      <p className="text-muted-foreground">Reload the page. If it happens again, sign out and sign in, or tell the person who runs Claude Code.</p>
+      <p className="text-muted-foreground">If it keeps failing, contact an Owner.</p>
       <Button onClick={reset}>Try again</Button>
     </div>
   );

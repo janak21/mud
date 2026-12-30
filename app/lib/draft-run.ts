@@ -23,7 +23,7 @@ export async function applyRunDraft(store: DraftStore, d: StoredDraft, next: Nex
     return r.ids.length ? { outcome: "unchanged" } : suggest();
   }
   if (action === "suggest") return suggest();
-  if (action === "insert") return { error: "No draft for this step yet: run stage 5 in Claude Code." };
+  if (action === "insert") return { error: "No draft yet." };
   // shortcut: not one transaction, as in drafts.ts write(); a failed second write leaves copies on the old text and a re-run fixes it.
   const shared = { ...next, qa_passed: qa.errors.length === 0, qa_errors: qa.errors, word_count: qa.words, recipe_hash: recipeHash };
   const a = await store.updateIfUnchanged(d, shared, true);

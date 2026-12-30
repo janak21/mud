@@ -14,7 +14,7 @@ export function RecentCampaigns({ campaigns, lists, limit }: {
 }) {
   const rows = [
     ...campaigns.map((c) => ({
-      key: c.id, href: `/c/${c.id}/companies`, name: c.name, own: true, tag: c.status, size: `${c.companies} companies`, reply: "–", when: shortDate(c.createdAt),
+      key: c.id, href: `/c/${c.id}/companies`, name: c.name, own: true, tag: c.status, size: `${c.companies} ${c.companies === 1 ? "company" : "companies"}`, reply: "–", when: shortDate(c.createdAt),
     })),
     ...lists.map((l) => ({
       key: `${l.channel}/${l.name}`, href: "/analytics", name: l.name, own: false, tag: l.channel, size: `${l.contacted} people`, reply: percent(rate(l.replies, l.contacted)), when: month(l.last),
@@ -40,7 +40,7 @@ export function RecentCampaigns({ campaigns, lists, limit }: {
         </FluidHover>
       ) : (
         <p className="border-t border-border pt-4 text-muted-foreground">
-          No campaigns yet. Campaigns are made in Claude Code: run <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">/new-campaign</code>
+          No campaigns yet. Create one in Claude Code with <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">/new-campaign</code>
         </p>
       )}
     </section>

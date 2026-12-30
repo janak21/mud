@@ -11,7 +11,7 @@ export async function eachRow<T>(rows: T[], one: (row: T) => Promise<{ error?: s
   let done = 0; const errors: string[] = [];
   for (const row of rows) {
     let r: { error?: string };
-    try { r = await one(row); } catch { r = { error: "Could not reach the app." }; }
+    try { r = await one(row); } catch { r = { error: "Couldn't reach Mud." }; }
     if (r.error) errors.push(r.error); else done++;
   }
   return { done, errors };

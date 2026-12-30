@@ -1,5 +1,5 @@
 // What the command palette can open. Pure, so the matching is tested without a browser.
-export type Command = { group: string; label: string; href: string };
+export type Command = { group: string; label: string; detail?: string; href: string };
 
 export function commandList(campaigns: { campaign_id: string; name: string | null }[], role: string): Command[] {
   const go = (label: string, href: string): Command => ({ group: "Go to", label, href });

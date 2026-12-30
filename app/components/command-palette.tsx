@@ -40,7 +40,7 @@ export function CommandPalette({ campaigns, role }: { campaigns: { campaign_id: 
       fetch(`/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal, cache: "no-store" })
         .then((r) => (r.ok ? r.json() : { companies: [] }))
         .then((d: { companies: { id: string; name: string; domain: string; campaigns: string[] }[] }) =>
-          setCompanies(d.companies.map((c) => ({ group: "Companies", label: `${c.name} · ${c.domain}`, href: companyHref(c.id, c.campaigns, path) }))))
+          setCompanies(d.companies.map((c) => ({ group: "Companies", label: c.name, detail: c.domain, href: companyHref(c.id, c.campaigns, path) }))))
         .catch(() => {}); // a stale or failed search leaves the pages and campaigns, which still work
     }, 150);
     return () => { clearTimeout(wait); ctrl.abort(); };
@@ -79,13 +79,10 @@ export function CommandPalette({ campaigns, role }: { campaigns: { campaign_id: 
                 {c.group !== items[i - 1]?.group ? <p className="px-2 pt-2 pb-1 text-xs text-faint">{c.group}</p> : null}
                 <button type="button" role="option" aria-selected={i === at} data-index={i} tabIndex={-1} onClick={() => pick(c)} onMouseMove={() => setAt(i)}
                         className={cn("flex h-8 w-full items-center rounded-lg px-2 text-left text-sm", i === at && "bg-selected")}>
-                  <span className="truncate">{c.label}</span>
+                  <span className="truncate">{c.label}</span>{c.detail ? <span className="ml-auto truncate pl-3 text-muted-foreground">{c.detail}</span> : null}
                 </button>
               </div>
-            )) : <p className="px-2 py-6 text-center text-muted-foreground">Nothing matches. Try a company name or a domain.</p>}
-          </div>
-          <div className="flex h-9 shrink-0 items-center gap-4 border-t border-hairline px-3.5 text-xs text-muted-foreground">
-            <span>↑↓ Navigate</span><span>Enter Open</span><span className="ml-auto">Esc Close</span>
+            )) : <p className="px-2 py-6 text-center text-muted-foreground">No results</p>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

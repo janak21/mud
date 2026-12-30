@@ -79,11 +79,11 @@ export const SortDownIcon = make(SortingZA01Icon);
 const SubjectIcon = make(TextIcon), DraftIcon = make(MailEdit01Icon), TimeIcon = make(Clock01Icon), LinkIcon = make(Link01Icon), RoleIcon = make(IdentityCardIcon);
 export const COLUMN_ICONS: Record<string, ReturnType<typeof make>> = {
   Company: CompaniesIcon, Contact: PersonaIcon, Name: PersonaIcon, Contacts: ContactsIcon, People: PeopleIcon, Title: JobIcon,
-  Persona: RoleIcon, "Lead persona": RoleIcon, Fit: make(Target02Icon), Status: make(DashedLineCircleIcon), Pain: PainsIcon,
+  Persona: RoleIcon, "Lead persona": RoleIcon, Tier: make(Target02Icon), Status: make(DashedLineCircleIcon), Pain: PainsIcon,
   Points: make(StarIcon), Timing: make(Timer01Icon), Email: EmailIcon, "Email check": make(MailValidation01Icon), LinkedIn: LinkedInIcon,
   Domain: LinkIcon, Country: make(Location01Icon), Added: make(CalendarAdd01Icon), Campaign: CampaignsIcon, Campaigns: CampaignsIcon,
   Subject: SubjectIcon, "Subject 1": SubjectIcon, "Email 1": DraftIcon, "Email 2": DraftIcon, "Email 3": DraftIcon,
-  QA: make(CheckmarkBadge01Icon), "QA warnings": AlertIcon, Suggestions: SuggestionIcon, Suggestion: SuggestionIcon,
+  Checks: make(CheckmarkBadge01Icon), Warnings: AlertIcon, Suggestions: SuggestionIcon, Suggestion: SuggestionIcon,
   Result: make(TaskDone01Icon), Error: WarningIcon, Started: TimeIcon, When: TimeIcon, Where: make(Route01Icon), Who: PersonaIcon, "Run by": PersonaIcon,
   Model: make(AiBrain01Icon), "Rows picked": make(Table01Icon), Cost: CostIcon, "Page or request": LinkIcon, Details: InfoIcon,
 };
@@ -91,8 +91,8 @@ export const SkillIcon = make(PuzzleIcon);
 export const AgentIcon = make(BotIcon);
 // Each Knowledge page's icon. A page that means the same as a column or a sidebar item uses its icon.
 export const KNOWLEDGE_ICONS: Record<string, ReturnType<typeof make>> = {
-  company: CompaniesIcon, offers: make(Tag01Icon), icp: COLUMN_ICONS.Fit, personas: RoleIcon, "never-contact": make(MailBlock01Icon),
-  pains: PainsIcon, messaging: make(Message01Icon), proof: COLUMN_ICONS.QA, voice: make(Mic01Icon), rules: make(JusticeScaleIcon),
+  company: CompaniesIcon, offers: make(Tag01Icon), icp: COLUMN_ICONS.Tier, personas: RoleIcon, "never-contact": make(MailBlock01Icon),
+  pains: PainsIcon, messaging: make(Message01Icon), proof: COLUMN_ICONS.Checks, voice: make(Mic01Icon), rules: make(JusticeScaleIcon),
   learnings: make(BulbIcon), "past-campaigns": AnalyticsIcon, "gtm-play": make(Chess01Icon), skills: SkillIcon,
 };
 export function ColumnLabel({ displayName }: { displayName: string }) {

@@ -63,7 +63,7 @@ export const REACHED: Record<string, number> = {
 export const funnel = (board: { status: string | null; companies: number | null }[]) =>
   STAGES.map((stage, i) => ({ stage, companies: sum(board, (b) => ((REACHED[b.status ?? ""] ?? 0) >= i ? b.companies : 0)) }));
 
-const NO_PAIN = "No pain asserted"; // Tier C: a fork email, never a pain, so it sorts after every real one
+const NO_PAIN = "No clear pain"; // Tier C: a fork email, never a pain, so it sorts after every real one
 
 export function painResults(rows: PainRow[]) {
   const pains = new Map<string, { name: string; A: number; B: number; C: number; total: number; sent: number; replied: number }>();

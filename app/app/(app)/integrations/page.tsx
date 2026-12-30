@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Help } from "@/components/help";
 import { PageHeader } from "@/components/page-header";
 import { HubspotIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getAppUser } from "@/lib/auth";
-import { hubspotSettings, SETTING_NAMES } from "@/lib/hubspot";
+import { hubspotSettings } from "@/lib/hubspot";
 import { hubspotConnection } from "@/lib/hubspot-store";
 import { shortDate } from "@/lib/utils";
 import { canSaveKeys, keyStatus, type KeyStatus } from "@/lib/sequencer-keys";
@@ -14,12 +15,12 @@ import { disconnectHubspotAction } from "./actions";
 import { KeyForm, RemoveKeyButton } from "./key-form";
 
 const OUTCOME: Record<string, { text: string; bad?: boolean }> = {
-  connected: { text: "HubSpot is connected. Mud added a Mud group of fields to companies and contacts there." },
-  disconnected: { text: "HubSpot is disconnected. To revoke Mud's access in HubSpot too, remove the app under Settings → Connected apps there." },
-  denied: { text: "HubSpot was not connected: access was not allowed on HubSpot's screen.", bad: true },
-  expired: { text: "That sign-in to HubSpot ran out or was started elsewhere. Connect again.", bad: true },
-  failed: { text: "HubSpot said yes, but Mud could not finish connecting. The reason is on the Errors page.", bad: true },
-  settings: { text: "HubSpot is not set up in this app's settings yet.", bad: true },
+  connected: { text: "HubSpot connected." },
+  disconnected: { text: "HubSpot disconnected. To revoke access, remove Mud from Connected apps in HubSpot." },
+  denied: { text: "HubSpot wasn't connected. Access was declined.", bad: true },
+  expired: { text: "The HubSpot sign-in expired. Connect again.", bad: true },
+  failed: { text: "HubSpot wasn't connected. See Errors.", bad: true },
+  settings: { text: "HubSpot isn't set up on this server.", bad: true },
 };
 
 // Owners connect the services Mud sends data to. Everyone can push once a service is connected.
@@ -36,18 +37,15 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
         <section className="max-w-2xl space-y-3 rounded-xl bg-surface-3 p-5 shadow-2">
           <div className="flex items-center gap-3">
             <HubspotIcon className="size-6 shrink-0" />
-            <h2 className="text-base font-semibold">HubSpot</h2>
+            <h2 className="flex items-center gap-1.5 text-base font-semibold">HubSpot<Help text="Pushes companies and people. Fills blanks and never overwrites what your team typed." /></h2>
             {conn ? <Badge variant="green">Connected</Badge> : <Badge variant="grey">Not connected</Badge>}
           </div>
-          <p className="text-sm text-muted-foreground">Push companies and people. Mud fills blanks and never overwrites what your team typed.</p>
           {conn ? (
-            <p className="text-sm">
-              {conn.accountName ?? `Account ${conn.accountId}`} <span className="text-muted-foreground">· connected by {conn.connectedBy} on {shortDate(conn.connectedAt)}</span>
-            </p>
+            <p className="text-sm" title={`Connected by ${conn.connectedBy} on ${shortDate(conn.connectedAt)}`}>{conn.accountName ?? `Account ${conn.accountId}`}</p>
           ) : null}
           {!ready ? (
             <p role="alert" className="rounded-lg bg-(--tag-amber) px-3 py-2 text-xs text-(--tag-amber-ink)">
-              Add {SETTING_NAMES.join(", ")} to .env.app (on Railway, the service&apos;s variables), then restart the app.
+              HubSpot isn&apos;t set up on this server.
             </p>
           ) : (
             <div className="flex gap-2">
@@ -63,9 +61,9 @@ export default async function IntegrationsPage({ searchParams }: { searchParams:
           )}
         </section>
         <SequencerSection dest="instantly" label="Instantly" status={keys.instantly} canSave={canSaveKeys()}
-          what="Creates a draft campaign. Use an API key that can create campaigns and leads." />
+          what="The key needs permission to create campaigns and leads." />
         <SequencerSection dest="outflo" label="OutFlo" status={keys.outflo} canSave={canSaveKeys()}
-          what="Creates a draft campaign. Use an API key with campaigns.write, leads.write and accounts.read." />
+          what="The key needs campaigns.write, leads.write and accounts.read." />
       </div>
     </>
   );
@@ -78,15 +76,14 @@ function SequencerSection({ dest, label, status, canSave, what }: { dest: "insta
     <section className="max-w-2xl space-y-3 rounded-xl bg-surface-3 p-5 shadow-2">
       <div className="flex items-center gap-3">
         <Image src={`/brands/${dest}.png`} alt="" width={24} height={24} className="size-6 shrink-0 rounded-full" />
-        <h2 className="text-base font-semibold">{label}</h2>
-        {k ? <Badge variant="green">Key saved</Badge> : status.fromSettings ? <Badge variant="blue">Key in app settings</Badge> : <Badge variant="grey">No key</Badge>}
+        <h2 className="flex items-center gap-1.5 text-base font-semibold">{label}<Help text={what} /></h2>
+        {k ? <Badge variant="green">Key saved</Badge> : status.fromSettings ? <Badge variant="green">Key saved</Badge> : <Badge variant="grey">No key</Badge>}
       </div>
-      <p className="text-sm text-muted-foreground" title={`Mud checks the key with ${label} before saving it, stores it encrypted, and never shows it again.`}>{what}</p>
       {k ? (
-        <p className="text-sm">
-          {k.accountName ?? label} <span className="text-muted-foreground">· key ending {k.hint} · saved by {k.savedBy} on {shortDate(k.savedAt)}</span>
+        <p className="flex gap-3 text-sm" title={`Saved by ${k.savedBy} on ${shortDate(k.savedAt)}`}>
+          {k.accountName ?? label} <span className="text-muted-foreground">Key ending {k.hint}</span>
         </p>
-      ) : status.fromSettings ? <p className="text-sm text-muted-foreground">Pushes use the key in the app&apos;s settings. A key saved here takes its place.</p> : null}
+      ) : null}
       {canSave ? (
         <div className="space-y-2">
           <KeyForm dest={dest} label={label} saved={!!k} />
@@ -94,7 +91,7 @@ function SequencerSection({ dest, label, status, canSave, what }: { dest: "insta
         </div>
       ) : (
         <p role="alert" className="rounded-lg bg-(--tag-amber) px-3 py-2 text-xs text-(--tag-amber-ink)">
-          This app cannot store keys yet: HUBSPOT_TOKEN_KEY, which encrypts them, is not set in its settings.
+          Keys can&apos;t be saved on this server yet.
         </p>
       )}
     </section>

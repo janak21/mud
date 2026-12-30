@@ -10,7 +10,7 @@ export default async function RunsPage() {
   for (const r of rows) campaigns[r.companyId] ??= r.campaignId;
   return (
     <>
-      <RunLogTable header={<PageHeader title="Runs" description="Every email run started in the app, newest first: what it did to each company's email, or why it failed." />} rows={rows} />
+      <RunLogTable header={<PageHeader title="Runs" help="The last 100 email runs" />} rows={rows} />
       <CrmPanelHost kind="company" campaigns={campaigns} version={renderId()} />
     </>
   );

@@ -23,7 +23,7 @@ function RunButton({ step, companyId, api, className }: { step: number; companyI
   return (
     // aria-disabled, not disabled: a disabled button gets no hover, so its title could never say why
     <Button size="icon-xs" variant="ghost" aria-label={`Run Email ${step} on this row`} aria-disabled={!llmReady || undefined}
-            title={llmReady ? `Run Email ${step} on this row` : "Add LLM_KEY to .env.app"}
+            title={llmReady ? `Run Email ${step} on this row` : "No AI key is set up"}
             onClick={() => { if (llmReady) void runScope(step, "This row", api, companyId); }}
             className={cn("opacity-0 focus-visible:opacity-100", className,
               llmReady ? "in-[.ag-row:hover]:opacity-100" : "cursor-not-allowed hover:bg-transparent hover:text-muted-foreground in-[.ag-row:hover]:opacity-45")}>
@@ -47,7 +47,7 @@ export function EmailCell(p: ICellRendererParams<{ companyId: string }>) {
       {text ? <span className="min-w-0 truncate" title={text}>{text.split("\n")[0]}</span> : <span className="text-faint">No draft</span>}
       <RunBadge cell={cell} view={view} />
       {!busy && cell?.run?.status !== "failed" && cell?.suggestion ? (
-        <Badge variant="amber" title="This draft was edited, so the new version waits beside it"><SuggestionIcon />Suggestion</Badge>
+        <Badge variant="amber" title="This email was edited, so the new version is a suggestion"><SuggestionIcon />Suggestion</Badge>
       ) : null}
       {!busy ? <RunButton step={step} companyId={id} api={p.api} className="ml-auto" /> : null}
     </div>

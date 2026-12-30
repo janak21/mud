@@ -63,6 +63,7 @@ const theme = themeQuartz.withParams({
 });
 
 type EditResult = { error?: string; ok?: string };
+const rowsWord = (n: number) => `${n} ${n === 1 ? "row" : "rows"}`;
 // A column that shows words for a code (valueFormatter: SCRAPE_FAILED shows "Fetch failed") sorts by the
 // words, so A→Z reads A→Z on screen. Blanks go last.
 const byWords = <T,>(c: ColDef<T>): ColDef<T> => {
@@ -85,10 +86,10 @@ const DEFAULT_COL: ColDef = { sortable: true, resizable: true, filter: ValuesFil
 const MULTI_ROW = { mode: "multiRow", checkboxes: true, headerCheckbox: true, selectAll: "filtered", enableClickSelection: false } as const;
 const OWN_EMPTY_STATE: ["noRows", "noMatchingRows"] = ["noRows", "noMatchingRows"]; // the table's own, with a way out
 const reach = async <R,>(f: () => Promise<R>): Promise<R | { error: string }> => {
-  try { return await f(); } catch { return { error: "Could not reach the app. Reload the page or sign in again, then try once more." }; }
+  try { return await f(); } catch { return { error: "Couldn't reach Mud. Try again." }; }
 };
 // An action in the selection bar. With `reason`, the bar first asks why (its placeholder) and passes the answer on.
-export type BulkAction<T> = { label: string; run: (rows: T[], reason: string) => Promise<EditResult>; reason?: string; danger?: boolean };
+export type BulkAction<T> = { label: string; run: (rows: T[], reason: string) => Promise<EditResult>; reason?: string; danger?: boolean; title?: string };
 // An item in the Actions menu, after Export CSV. It gets the ticked rows, or every row the search and filters show.
 export type MenuAction<T> = { label: string; icon?: React.ReactNode; run: (rows: T[]) => void };
 
@@ -314,8 +315,8 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
       if (selected.length && !n.isSelected()) return;
       lines.push(cols.map((c) => String(api.getCellValue({ rowNode: n, colKey: c, useFormatter: true }) ?? "").replace(/\s+/g, " ")).join("\t"));
     });
-    try { await navigator.clipboard.writeText(lines.join("\n")); toast.success(`Copied ${lines.length - 1} rows of ${cols.length} ${cols.length === 1 ? "column" : "columns"}.`); }
-    catch { toast.error("The browser did not allow the copy. Use Export instead."); }
+    try { await navigator.clipboard.writeText(lines.join("\n")); toast.success(`Copied ${rowsWord(lines.length - 1)}.`); }
+    catch { toast.error("Your browser blocked the copy."); }
   };
   const sortBy = (dir: "asc" | "desc") => api?.applyColumnState({ state: [{ colId: cols[0], sort: dir }], defaultState: { sort: null } });
   // A header click picks its column instead of sorting (sorting is in the selection bar). It is caught before the grid
@@ -332,7 +333,7 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
     setBusy(true);
     const t = toast.loading(`${label}…`);
     let r: EditResult;
-    try { r = await run(); } catch { r = { error: "Could not reach the app. Reload the page or sign in again." }; }
+    try { r = await run(); } catch { r = { error: "Couldn't reach Mud. Try again." }; }
     if (r.error) toast.error(r.error, { id: t }); else toast.success(r.ok ?? "Done.", { id: t });
     setBusy(false); setAsking(null); setReason("");
     api?.deselectAll();
@@ -362,7 +363,6 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
             <Button variant="outline" size="sm"><ColumnsIcon />Columns{hidden.size ? <span className="num text-xs text-muted-foreground">{columns.length - hidden.size}/{columns.length}</span> : null}</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuLabel>Show or hide. Drag a header to move it.</DropdownMenuLabel>
             {empty.length ? (
               <DropdownMenuItem onSelect={() => empty.forEach((id) => toggle(id, false))}><HideIcon />Hide {empty.length} empty {empty.length === 1 ? "column" : "columns"}</DropdownMenuItem>
             ) : null}
@@ -385,7 +385,7 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
-            <DropdownMenuLabel>{selected.length ? `The ${selected.length} ticked ${selected.length === 1 ? "row" : "rows"}` : `The ${count} ${count === 1 ? "row" : "rows"} shown`}</DropdownMenuLabel>
+            <DropdownMenuLabel>{selected.length ? `${rowsWord(selected.length)} selected` : `All ${rowsWord(count)}`}</DropdownMenuLabel>
             <DropdownMenuItem onSelect={exportCsv}><DownloadIcon />Export CSV</DropdownMenuItem>
             {actions?.length ? <DropdownMenuSeparator /> : null}
             {actions?.map((a) => <DropdownMenuItem key={a.label} onSelect={() => a.run(shownRows())}>{a.icon}{a.label}</DropdownMenuItem>)}
@@ -467,7 +467,7 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
             const saving = toast.loading(how === "undo" ? "Undoing…" : how === "redo" ? "Redoing…" : "Saving…");
             let r: EditResult;
             try { r = await onCellEdit(e.data, field, after, before); }
-            catch { r = { error: "Could not reach the app. Reload the page or sign in again, then edit once more." }; }
+            catch { r = { error: "Couldn't reach Mud. Try again." }; }
             replaying.current = false;
             if (r.error) { toast.error(r.error, { id: saving }); router.refresh(); return; } // put the stored text back in the cell
             if (how === "undo") history.current.undid(); else if (how === "redo") history.current.redid();
@@ -514,7 +514,7 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
                 <p className="text-muted-foreground">No rows match</p>
                 <Button variant="outline" size="sm" onClick={clearAll}><CloseIcon />Clear search and filters</Button>
               </div>
-            ) : <p className="text-muted-foreground">Nothing here yet</p>}
+            ) : <p className="text-muted-foreground">No rows yet</p>}
           </div>
         ) : null}
       </div>
@@ -523,7 +523,7 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
         {sheets}
         <span className={cn("flex min-w-0 items-center gap-4", sheets ? "ml-auto" : "pl-2")}>
           {status}
-          <span className="num shrink-0">{count === data.length ? `${count} rows` : `${count} of ${data.length} rows`}</span>
+          <span className="num shrink-0">{count === data.length ? rowsWord(count) : `${count} of ${rowsWord(data.length)}`}</span>
         </span>
       </footer>
       </div>
@@ -532,11 +532,11 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
         <div role="toolbar" aria-label="Selected rows"
              className="selection-bar fixed inset-x-0 bottom-6 z-40 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-1 rounded-xl p-1 pl-3 animate-in fade-in-0 zoom-in-95 slide-in-from-bottom-6 duration-(--moderate) ease-spring motion-reduce:animate-none">
           <span key={`${selected.length}:${cols.length}`} className="num mr-2 inline-block shrink-0 text-sm font-[550] animate-in zoom-in-90 fade-in-60 duration-(--fast) ease-spring motion-reduce:animate-none">
-            {[selected.length && `${selected.length} ${selected.length === 1 ? "row" : "rows"}`, cols.length && `${cols.length} ${cols.length === 1 ? "column" : "columns"}`].filter(Boolean).join(" · ")} selected
+            {[selected.length && rowsWord(selected.length), cols.length && `${cols.length} ${cols.length === 1 ? "column" : "columns"}`].filter(Boolean).join(" and ")} selected
           </span>
           {asking ? (
             <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); if (reason.trim()) runBulk(asking.label, () => asking.run(selected, reason.trim())); }}>
-              <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={asking.reason} maxLength={500}
+              <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder={asking.reason} aria-label={asking.reason} maxLength={500}
                      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setAsking(null); setReason(""); } }}
                      className="h-7 w-72 min-w-0 rounded-lg bg-surface-3 px-2.5 text-sm shadow-[inset_0_0_0_1px_var(--input)] outline-none placeholder:text-faint focus:shadow-[inset_0_0_0_1px_var(--ring)]" />
               <Button type="submit" size="sm" variant={asking.danger ? "destructive" : "default"} disabled={busy || !reason.trim()}>{asking.label}</Button>
@@ -559,7 +559,6 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button size="sm" variant="ghost" disabled={busy}><EditIcon />Edit</Button></DropdownMenuTrigger>
                   <DropdownMenuContent align="center" side="top" className="w-52">
-                    <DropdownMenuLabel>Set on every selected row</DropdownMenuLabel>
                     {editable.map((c) => {
                       const { values, render } = c.cellEditorParams as { values: string[]; render?: (v: string | null) => React.ReactNode };
                       return (
@@ -578,9 +577,9 @@ export function DataTable<T>({ columns, data, rowId, panelId = rowId, exportName
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
-              <Button size="sm" variant="ghost" onClick={exportCsv}><DownloadIcon />Export</Button>
+              <Button size="sm" variant="ghost" onClick={exportCsv}><DownloadIcon />Export CSV</Button>
               {selected.length ? (bulkActions ?? []).filter((a) => a.reason).map((a) => (
-                <Button key={a.label} size="sm" variant="ghost" disabled={busy} onClick={() => setAsking(a)}
+                <Button key={a.label} size="sm" variant="ghost" disabled={busy} title={a.title} onClick={() => setAsking(a)}
                         className={cn(a.danger && "text-destructive hover:text-destructive")}>{a.label}</Button>
               )) : null}
             </>

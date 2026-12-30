@@ -13,7 +13,7 @@ export const defaultModel = () => configuredModels()[0] ?? null;
 
 export const complete: Complete = async (model, messages) => {
   const key = llmKey();
-  if (!key) throw new LlmError("Add LLM_KEY to .env.app", false);
+  if (!key) throw new LlmError("No AI key is set up.", false);
   let res;
   try {
     res = await undiciFetch(`${BASE}/chat/completions`, {

@@ -19,7 +19,7 @@ describe("companyRows", () => {
     expect(rows.find((r) => r.domain === "b.io")).toMatchObject({ tier: null, pain: null, contacts: 0 });
   });
   it("names a Tier C or pain-less diagnosis as a fork email", () => {
-    expect(rows.find((r) => r.domain === "c.io")?.pain).toBe("Fork email (no pain asserted)");
+    expect(rows.find((r) => r.domain === "c.io")?.pain).toBe("No clear pain");
   });
   it("orders by tier, then timing, then domain; undiagnosed last", () => {
     expect(rows.map((r) => r.domain)).toEqual(["c.io", "a.io", "b.io"]);

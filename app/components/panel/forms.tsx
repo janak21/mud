@@ -14,7 +14,7 @@ function useAction() {
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<Res>, after?: () => void) => start(async () => {
     let r: Res;
-    try { r = await fn(); } catch { r = { error: "Could not reach the app. Your text is still here: reload the page or sign in again, then try once more." }; } // a thrown action must not lose unsaved text
+    try { r = await fn(); } catch { r = { error: "Couldn't reach Mud. Try again." }; } // a thrown action must not lose unsaved text
     setMsg(r.error ? r : {}); // the success message is the toast; an error also stays here
     if (r.error) toast.error(r.error); else if (r.ok) toast.success(r.ok);
     if (!r.error) { after?.(); live.changed(); }
@@ -31,10 +31,13 @@ export function RemoveContactForm({ campaign, contactId }: { campaign: string; c
   const close = usePanelLink();
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Input aria-label="Reason" placeholder="Why remove this person? (for example: left the company)" value={reason}
+      <Input aria-label="Reason" placeholder="Reason" value={reason}
              onChange={(e) => setReason(e.target.value)} className="max-w-sm flex-1" />
-      <Button size="sm" variant="destructive" disabled={pending || !reason.trim()}
-              onClick={() => run(() => removeContactAction({ campaign, contactId, reason }), () => close(null))}>Remove this contact</Button>
+      {/* the title is on a wrapper: a disabled button gets no hover */}
+      <span title="Removed contacts can't be added back">
+        <Button size="sm" variant="destructive" disabled={pending || !reason.trim()}
+                onClick={() => run(() => removeContactAction({ campaign, contactId, reason }), () => close(null))}>Remove contact</Button>
+      </span>
       <Msg s={msg} />
     </div>
   );
@@ -45,9 +48,9 @@ export function ExcludeCompanyForm({ campaign, companyId }: { campaign: string; 
   const { msg, pending, run } = useAction();
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Input aria-label="Reason" placeholder="Why exclude this company?" value={reason} onChange={(e) => setReason(e.target.value)} className="max-w-sm flex-1" />
+      <Input aria-label="Reason" placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} className="max-w-sm flex-1" />
       <Button size="sm" variant="destructive" disabled={pending || !reason.trim()}
-              onClick={() => run(() => excludeCompanyAction({ campaign, companyId, reason }), () => setReason(""))}>Exclude this company</Button>
+              onClick={() => run(() => excludeCompanyAction({ campaign, companyId, reason }), () => setReason(""))}>Exclude company</Button>
       <Msg s={msg} />
     </div>
   );

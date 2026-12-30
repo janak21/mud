@@ -35,7 +35,7 @@ export function idsForScope(scope: Scope, step: number, viewIds: string[], focus
 export const modelName = (id: string | undefined) => (id ?? "").split("/").pop()!;
 
 // Step settings saved in the app wait for Claude Code to pull them into the campaign file.
-export const waitingTitle = (by: string) => `Saved by ${by}. Claude Code pulls it into the campaign file at its next session.`;
+export const waitingTitle = (by: string) => `Saved by ${by}. Claude Code uses it from its next session.`;
 
 // The toast when a run ends. A stop reason that starts with "Stopped" is not said twice.
 export function runEndLine(r: RecentRun): string {

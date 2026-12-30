@@ -10,7 +10,7 @@ export const partOfDay = (hour: number) => (hour < 12 ? "Good morning" : hour < 
 export function Greeting({ name }: { name: string | null }) {
   const greeting = useSyncExternalStore(never, () => partOfDay(new Date().getHours()), () => "Hello");
   const first = name?.trim().split(/\s+/)[0];
-  return <p className="text-base text-muted-foreground">{greeting}{first ? `, ${first}` : ""}</p>;
+  return <>{greeting}{first ? `, ${first}` : ""}</>;
 }
 
 // Mud is the frontend and Claude Code does the work, so Home's box finds things and never takes instructions: it is ⌘K.
