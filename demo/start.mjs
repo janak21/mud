@@ -3,7 +3,7 @@
 //   node start.mjs --build   only the database and its API, with write rights, for demo/build.sh
 import { spawn, spawnSync } from "node:child_process";
 import { createHmac, randomBytes } from "node:crypto";
-import { cpSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 
 const building = process.argv.includes("--build");
@@ -12,7 +12,11 @@ const GUEST = "00000000-0000-4000-8000-000000000001"; // readonly.sql, app/lib/d
 
 // Some hosts run every container as root, and Postgres refuses that. Some make the image read only, so the database runs from a copy.
 if (process.getuid() === 0) { process.setgroups([]); process.setgid("postgres"); process.setuid("postgres"); }
-if (!building) { rmSync(DATA, { recursive: true, force: true }); cpSync("/pgdata", DATA, { recursive: true, preserveTimestamps: true }); }
+if (!building) {
+  rmSync(DATA, { recursive: true, force: true });
+  cpSync("/pgdata", DATA, { recursive: true, preserveTimestamps: true });
+  chmodSync(DATA, 0o700); // Postgres starts on a private folder only, and Vercel's copy of the image opens it up
+}
 
 // Keys for this start only. Each names a database role, and the database decides what that role may do.
 const secret = randomBytes(32).toString("hex");
