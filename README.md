@@ -1,6 +1,7 @@
 <p align="center"><img src="app/public/mud-mark.png" alt="" width="96"></p>
 <h1 align="center">Mud</h1>
 <p align="center">An outbound engine that has to prove what it says.<br>Claude Code does the research. Code checks every quote. A person decides what gets sent.</p>
+<p align="center"><a href="https://mud-demo.vercel.app"><b>Open the live demo</b></a></p>
 
 Mud finds out which problem a company really has, from its own public pages, and drafts a short email about that one problem. It is two things:
 
