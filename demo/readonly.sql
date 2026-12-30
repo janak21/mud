@@ -11,6 +11,14 @@ grant select on all tables in schema public to demo_server;
 revoke execute on all functions in schema public from public, anon;
 grant execute on function public.client_product(), public.linkedin_touches(text[]) to demo_server;
 grant execute on function public.app_role() to authenticated;
+-- the text type that ignores capitals (citext) compares through its own functions: they only read their arguments
+do $$
+declare f regprocedure;
+begin
+  for f in select d.objid::regprocedure from pg_depend d join pg_extension e on e.oid = d.refobjid
+    where e.extname = 'citext' and d.deptype = 'e' and d.classid = 'pg_proc'::regclass and d.refclassid = 'pg_extension'::regclass
+  loop execute format('grant execute on function %s to demo_server, authenticated', f); end loop;
+end $$;
 
 create role demo_api login noinherit;
 grant demo_server, authenticated, anon to demo_api;
