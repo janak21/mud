@@ -52,7 +52,8 @@ jobs:
       - run: docker build -f demo/Dockerfile -t mud-demo .
       - run: docker run -d --name demo -p 3000:3000 mud-demo
       - run: curl -fsS --retry 20 --retry-delay 1 --retry-all-errors localhost:3000/health
-      - run: curl -fsS -H 'Cookie: mud_demo=1' localhost:3000/c/night-shift/companies | grep -q Quillport
+      - run: |
+          curl -fsS -H 'Cookie: mud_demo=1' localhost:3000/c/night-shift/companies | grep -q Quillport
 
   # What the README tells a new person to do: the example client on a real database, filled by the example campaign.
   first-run:
